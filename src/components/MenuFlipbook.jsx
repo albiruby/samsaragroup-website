@@ -39,6 +39,7 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
   const tapRef = useRef(null);
   const dragRef = useRef(null);
   const flingRef = useRef(null);
+  const slowTurnUntilRef = useRef(0);
   const [ready, setReady] = useState(false);
   const [loadedUntil, setLoadedUntil] = useState(Math.min(total, INITIAL_PAGES));
   const [label, setLabel] = useState(total ? `1 / ${total}` : "");
@@ -123,6 +124,9 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
 
             // The calculation keeps the turn direction from the grab point, so
             // animating to -pageWidth always finishes the intended page turn.
+            // A flick already threw the page partway, so give the remaining
+            // travel a slower, settled page-turn instead of a short snap.
+            slowTurnUntilRef.current = performance.now() + 120;
             controller.animateFlippingTo(position, { x: -bounds.pageWidth, y }, true);
             return;
           }
@@ -139,10 +143,16 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
         const originalStartAnimation = render.startAnimation.bind(render);
 
         render.startAnimation = (frames, duration, onAnimateEnd) => {
+          const slowTurn = slowTurnUntilRef.current >= performance.now();
+          slowTurnUntilRef.current = 0;
+
+          const playDuration =
+            slowTurn && !reduceMotion ? Math.max(duration, 1200) : duration;
+
           const last = frames.length - 1;
 
           if (last < 2) {
-            originalStartAnimation(frames, duration, onAnimateEnd);
+            originalStartAnimation(frames, playDuration, onAnimateEnd);
             return;
           }
 
@@ -153,7 +163,7 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
             return frames[Math.min(last, Math.round(easedT * last))];
           });
 
-          originalStartAnimation(eased, duration, onAnimateEnd);
+          originalStartAnimation(eased, playDuration, onAnimateEnd);
         };
       }
 
@@ -262,8 +272,10 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
 
     if (Math.abs(drag.vx) > 0.55 && Math.abs(total) > 12 && completing) {
       flingRef.current = { until: now + 200 };
+      slowTurnUntilRef.current = now + 300;
     } else {
       flingRef.current = null;
+      slowTurnUntilRef.current = 0;
     }
   };
 
@@ -281,7 +293,13 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
         Math.abs(total) > 12 &&
         completing;
 
-      flingRef.current = isFlick ? { until: now + 200 } : null;
+      if (isFlick) {
+        flingRef.current = { until: now + 200 };
+        slowTurnUntilRef.current = now + 300;
+      } else {
+        flingRef.current = null;
+        slowTurnUntilRef.current = 0;
+      }
     }
 
     if (event.pointerType !== "touch") return;
@@ -350,6 +368,7 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
             tapRef.current = null;
             dragRef.current = null;
             flingRef.current = null;
+            slowTurnUntilRef.current = 0;
           }}
         >
           <div className="flipbook-frame">
