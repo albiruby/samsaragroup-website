@@ -37,6 +37,8 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
   const pageRefs = useRef([]);
   const flipRef = useRef(null);
   const tapRef = useRef(null);
+  const dragRef = useRef(null);
+  const flingRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [loadedUntil, setLoadedUntil] = useState(Math.min(total, INITIAL_PAGES));
   const [label, setLabel] = useState(total ? `1 / ${total}` : "");
@@ -68,7 +70,7 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
         maxHeight: 1080,
         drawShadow: true,
         maxShadowOpacity: reduceMotion ? 0.3 : 0.55,
-        flippingTime: reduceMotion ? 1 : 700,
+        flippingTime: reduceMotion ? 1 : 800,
         usePortrait: true,
         autoSize: true,
         showCover: true,
@@ -102,6 +104,59 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
       flip.on("flip", sync);
       flip.on("changeOrientation", sync);
       flip.loadFromHTML(pages);
+
+      // StPageFlip only completes a drag once the page is pulled all the way
+      // across the spine. Wrap its release handler so a quick flick ("hempas")
+      // completes the turn from wherever the page was let go.
+      const controller = flip.flipController;
+      if (controller && typeof controller.stopMove === "function") {
+        const originalStopMove = controller.stopMove.bind(controller);
+
+        controller.stopMove = () => {
+          const fling = flingRef.current;
+          flingRef.current = null;
+
+          if (fling && fling.until > performance.now() && controller.calc) {
+            const position = controller.calc.getPosition();
+            const bounds = controller.getBoundsRect();
+            const y = controller.calc.getCorner() === "bottom" ? bounds.height : 0;
+
+            // The calculation keeps the turn direction from the grab point, so
+            // animating to -pageWidth always finishes the intended page turn.
+            controller.animateFlippingTo(position, { x: -bounds.pageWidth, y }, true);
+            return;
+          }
+
+          originalStopMove();
+        };
+      }
+
+      // The engine moves the corner linearly. Resample its frames with a
+      // gentle ease-in-out so the page starts and settles like paper instead
+      // of snapping at both ends.
+      const render = flip.getRender?.();
+      if (render && typeof render.startAnimation === "function") {
+        const originalStartAnimation = render.startAnimation.bind(render);
+
+        render.startAnimation = (frames, duration, onAnimateEnd) => {
+          const last = frames.length - 1;
+
+          if (last < 2) {
+            originalStartAnimation(frames, duration, onAnimateEnd);
+            return;
+          }
+
+          const eased = frames.map((_, index) => {
+            const t = index / last;
+            const easedT =
+              t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            return frames[Math.min(last, Math.round(easedT * last))];
+          });
+
+          originalStartAnimation(eased, duration, onAnimateEnd);
+        };
+      }
+
       flipRef.current = flip;
       setReady(true);
       sync();
@@ -147,12 +202,88 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
     return () => document.removeEventListener("keydown", onEscape);
   }, [showAll]);
 
+  useEffect(() => {
+    let frame = 0;
+
+    const onFullscreenChange = () => {
+      // Wait for the browser to restore the normal layout, then make the
+      // engine remeasure so the book does not keep its fullscreen size.
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          flipRef.current?.update?.();
+        });
+      });
+    };
+
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   const onPointerDown = (event) => {
-    if (event.pointerType !== "touch") return;
-    tapRef.current = { x: event.clientX, y: event.clientY, time: Date.now() };
+    if (event.pointerType === "touch") {
+      tapRef.current = { x: event.clientX, y: event.clientY, time: Date.now() };
+    }
+
+    const rect = bookRef.current?.getBoundingClientRect();
+    const orientation = flipRef.current?.getOrientation();
+    const threshold = orientation === "portrait" ? 0.4 : 0.5;
+
+    dragRef.current = {
+      startX: event.clientX,
+      startedOnRight: rect
+        ? (event.clientX - rect.left) / Math.max(1, rect.width) >= threshold
+        : true,
+      x: event.clientX,
+      y: event.clientY,
+      time: performance.now(),
+      vx: 0,
+    };
+  };
+
+  const onPointerMove = (event) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+
+    const now = performance.now();
+    const dt = now - drag.time;
+    if (dt < 4) return;
+
+    const dx = event.clientX - drag.x;
+    drag.vx = dx / dt;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    drag.time = now;
+
+    const total = event.clientX - drag.startX;
+    const completing = drag.startedOnRight ? drag.vx < 0 : drag.vx > 0;
+
+    if (Math.abs(drag.vx) > 0.55 && Math.abs(total) > 12 && completing) {
+      flingRef.current = { until: now + 200 };
+    } else {
+      flingRef.current = null;
+    }
   };
 
   const onPointerUp = (event) => {
+    const drag = dragRef.current;
+    dragRef.current = null;
+
+    if (drag) {
+      const now = performance.now();
+      const total = event.clientX - drag.startX;
+      const completing = drag.startedOnRight ? drag.vx < 0 : drag.vx > 0;
+      const isFlick =
+        now - drag.time < 90 &&
+        Math.abs(drag.vx) > 0.55 &&
+        Math.abs(total) > 12 &&
+        completing;
+
+      flingRef.current = isFlick ? { until: now + 200 } : null;
+    }
+
     if (event.pointerType !== "touch") return;
     const start = tapRef.current;
     tapRef.current = null;
@@ -213,15 +344,18 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
           tabIndex={0}
           onKeyDown={onKeyDown}
           onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={() => {
             tapRef.current = null;
+            dragRef.current = null;
+            flingRef.current = null;
           }}
         >
           <div className="flipbook-frame">
             <div
               ref={bookRef}
-              className={`flipbook-book ${ready ? "is-ready" : ""}`}
+              className="flipbook-book"
             >
               {images.map((panel, index) => (
                 <div
