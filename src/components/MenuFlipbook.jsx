@@ -36,10 +36,13 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
   const bookRef = useRef(null);
   const pageRefs = useRef([]);
   const flipRef = useRef(null);
+  const nativeFlipRef = useRef(null);
+  const stageRef = useRef(null);
   const tapRef = useRef(null);
   const dragRef = useRef(null);
   const flingRef = useRef(null);
   const slowTurnUntilRef = useRef(0);
+  const suppressMouseUntilRef = useRef(0);
   const [ready, setReady] = useState(false);
   const [loadedUntil, setLoadedUntil] = useState(Math.min(total, INITIAL_PAGES));
   const [label, setLabel] = useState(total ? `1 / ${total}` : "");
@@ -167,6 +170,22 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
         };
       }
 
+      // Keep our own buttons and taps at the normal speed, but make any page
+      // turn started by the engine's own swipe gesture use the slow flick
+      // timing too.
+      const nativeNext = flip.flipNext.bind(flip);
+      const nativePrev = flip.flipPrev.bind(flip);
+      nativeFlipRef.current = { next: nativeNext, prev: nativePrev };
+
+      flip.flipNext = (corner) => {
+        slowTurnUntilRef.current = performance.now() + 200;
+        nativeNext(corner);
+      };
+      flip.flipPrev = (corner) => {
+        slowTurnUntilRef.current = performance.now() + 200;
+        nativePrev(corner);
+      };
+
       flipRef.current = flip;
       setReady(true);
       sync();
@@ -179,16 +198,17 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
     return () => {
       disposed = true;
       flipRef.current = null;
+      nativeFlipRef.current = null;
       if (flip) flip.destroy?.();
     };
   }, [total]);
 
   const goNext = useCallback(() => {
-    if (flipRef.current && canNext) flipRef.current.flipNext("top");
+    if (nativeFlipRef.current && canNext) nativeFlipRef.current.next("top");
   }, [canNext]);
 
   const goPrev = useCallback(() => {
-    if (flipRef.current && canPrev) flipRef.current.flipPrev("top");
+    if (nativeFlipRef.current && canPrev) nativeFlipRef.current.prev("top");
   }, [canPrev]);
 
   const onKeyDown = (event) => {
@@ -232,9 +252,33 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
     };
   }, []);
 
+  useEffect(() => {
+    // A tap on a touch screen also produces compatibility mouse events. The
+    // engine listens to both, which made one tap turn two pages. Swallow the
+    // mouse clones for a moment after every touch on the book.
+    const blockSyntheticMouse = (event) => {
+      if (performance.now() > suppressMouseUntilRef.current) return;
+
+      const stage = stageRef.current;
+      const target = event.target;
+      if (!stage || !(target instanceof Node) || !stage.contains(target)) return;
+
+      event.stopPropagation();
+      event.preventDefault();
+    };
+
+    const events = ["mousedown", "mouseup", "click"];
+    events.forEach((type) => window.addEventListener(type, blockSyntheticMouse, true));
+
+    return () => {
+      events.forEach((type) => window.removeEventListener(type, blockSyntheticMouse, true));
+    };
+  }, []);
+
   const onPointerDown = (event) => {
     if (event.pointerType === "touch") {
       tapRef.current = { x: event.clientX, y: event.clientY, time: Date.now() };
+      suppressMouseUntilRef.current = performance.now() + 900;
     }
 
     const rect = bookRef.current?.getBoundingClientRect();
@@ -303,6 +347,7 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
     }
 
     if (event.pointerType !== "touch") return;
+    suppressMouseUntilRef.current = performance.now() + 900;
     const start = tapRef.current;
     tapRef.current = null;
     const flip = flipRef.current;
@@ -325,11 +370,14 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
     const ratio = (event.clientX - rect.left) / Math.max(1, rect.width);
     const threshold = flip.getOrientation() === "portrait" ? 0.4 : 0.5;
     const corner = event.clientY - rect.top < rect.height / 2 ? "top" : "bottom";
+    const native = nativeFlipRef.current;
+
+    if (!native) return;
 
     if (ratio < threshold) {
-      if (flip.getCurrentPageIndex() > 0) flip.flipPrev(corner);
+      if (flip.getCurrentPageIndex() > 0) native.prev(corner);
     } else if (flip.getCurrentPageIndex() < total - 1) {
-      flip.flipNext(corner);
+      native.next(corner);
     }
   };
 
@@ -356,6 +404,7 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
 
       <div className={showAll ? "hidden" : "contents"}>
         <div
+          ref={stageRef}
           className="flipbook-stage w-full"
           role="region"
           aria-label="Menu flipbook"
