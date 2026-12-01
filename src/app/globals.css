@@ -240,3 +240,58 @@
 .parallax-img .img-hover:hover img {
   transform: scale(1.14);
 }
+
+/* --------------------------------------------------------------------------
+   Menu flipbook — StPageFlip (open source, self-hosted)
+   The engine handles the page curl, drag, shadows and orientation. The
+   book width is capped at 760px so a desktop spread fits without clipping.
+   -------------------------------------------------------------------------- */
+
+.flipbook-stage {
+  position: relative;
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.flipbook-stage:focus-visible {
+  outline: 2px solid var(--color-terracotta, #a86b52);
+  outline-offset: 4px;
+}
+
+.flipbook-frame {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.flipbook-book {
+  position: relative;
+  width: 100%;
+  background: #f3eee3;
+}
+
+.flipbook-book.is-ready {
+  border-radius: 6px;
+  box-shadow: 0 22px 60px -34px rgba(0, 0, 0, 0.5);
+}
+
+.flipbook-book .stf__wrapper {
+  margin-inline: auto;
+}
+
+.flipbook-page {
+  overflow: hidden;
+  background: #f3eee3;
+}
+
+.flipbook-page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+
