@@ -98,7 +98,7 @@ export default function ZoomableImage({ src, alt, className = "" }) {
       {open &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex flex-col bg-black/95"
+            className="fixed inset-0 z-[10000] flex flex-col bg-black/95"
             onClick={close}
             role="dialog"
             aria-modal="true"
