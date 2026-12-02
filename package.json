@@ -23,6 +23,7 @@
     "lint": "eslint",
     "test": "node --test \"scripts/*.test.mjs\"",
     "check:links": "node scripts/check-links.mjs",
+    "check:sanity": "node scripts/check-sanity-integrity.mjs",
     "audit:pii": "node scripts/audit-sanity-pii.mjs",
     "migrate:worlds": "node scripts/migrate-world-sections.mjs",
     "smoke": "node scripts/smoke.mjs"

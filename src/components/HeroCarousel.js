@@ -11,12 +11,12 @@ function srcSetFor(src) {
 
 /**
  * Slides may be a URL string (the per-brand fallback config) or an object with
- * `src` and `alt` (CMS gallery slides). Normalising here keeps both call sites on
- * one component and lets a gallery item carry its own alt text.
+ * `src` and `alt` (CMS gallery items). Fallback strings are decorative in
+ * context, so they get an empty alt instead of a generic "Brand 1".
  */
-export default function HeroCarousel({ images, alt = "Hero image", interval = 8000, aspect = "aspect-[4/3] md:aspect-[21/9]" }) {
+export default function HeroCarousel({ images, interval = 8000, aspect = "aspect-[4/3] md:aspect-[21/9]" }) {
   const items = (images || []).map((image) =>
-    typeof image === "string" ? { src: image, alt: null } : image
+    typeof image === "string" ? { src: image, alt: "" } : image
   );
   const [current, setCurrent] = useState(0);
 
@@ -57,7 +57,7 @@ export default function HeroCarousel({ images, alt = "Hero image", interval = 80
               src={item.src}
               srcSet={srcSetFor(item.src)}
               sizes="100vw"
-              alt={item.alt || `${alt} ${i + 1}`}
+              alt={item.alt ?? ""}
               loading={i === current ? "eager" : "lazy"}
               fetchPriority={i === current ? "high" : "low"}
               decoding="async"

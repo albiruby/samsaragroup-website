@@ -200,11 +200,14 @@ export async function getBrandCards(): Promise<BrandCard[]> {
       .filter((world) => isPublic(world) && isSafeSlug(slugOf(world)))
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
       .map(toCard);
-    if (cards.length) return cards;
+
+    // A successful response may legitimately contain zero public brands. Only
+    // an unreachable CMS should fall back to the seed list.
+    return cards;
   } catch (e) {
     console.error("getBrandCards falling back to seed:", (e as Error).message);
+    return SEED_CARDS;
   }
-  return SEED_CARDS;
 }
 
 /**
@@ -236,7 +239,14 @@ export async function getBrandNav(): Promise<BrandNav> {
     .filter((world) => isPublic(world) && isSafeSlug(slugOf(world)))
     .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 
-  if (!publicWorlds.length) return fallbackNav();
+  if (!publicWorlds.length) {
+    return {
+      categories: [],
+      all: [],
+      seeAllLabel: DEFAULT_SEE_ALL,
+      emptyLabel: DEFAULT_EMPTY,
+    };
+  }
 
   const bySlug = new Map(publicWorlds.map((w) => [slugOf(w), w]));
   const config = await getBrandNavConfig().catch(() => null);

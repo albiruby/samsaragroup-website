@@ -175,10 +175,13 @@ Field dikelompokkan jadi 9 tab supaya tidak berantakan.
 | Field | Wajib | Arti |
 |---|---|---|
 | **Name** | ya | Nama brand. Tampil besar di halaman brand dan sebagai judul kartu di `/brands`. Maks 60 karakter. |
-| **Slug** | ya | Alamat halaman. `samsara` → `/samsara`. Tombol **Generate** isi otomatis dari Name. |
+| **Slug** | ya | Alamat halaman. `samsara` → `/samsara`. Tombol **Generate** isi otomatis dari Name. Slug dicek unik terhadap brand lain dan reserved untuk lima slug halaman statis. |
 
 > Slug sudah live di website. Kalau diganti, URL lama jadi rusak (404).
 > Kalau memang harus ganti, bikin redirect di hosting.
+>
+> Duplikat slug ditolak Studio; CI juga menjalankan `npm run check:sanity`
+> terhadap data published.
 
 ### 3.2 Listing & Navigation
 
@@ -218,9 +221,11 @@ nama. Outpace dan Grove sudah punya logo black/white di folder brand.
 | **Hero Title** | Judul besar. Kosongkan → pakai nama brand dalam huruf besar. |
 | **Gallery (Hero Carousel)** | Slider besar di atas halaman brand. Maks 20 gambar. |
 
-**Gallery:** setiap slide punya **Alt Text** sendiri. Isi Alt Text — itu
-dipakai screen reader dan Google Images. Kalau kosong, website memakai nama
-brand.
+**Gallery:** setiap gambar punya **Alt Text** dan opsi **Decorative**.
+
+- Gambar informatif: isi Alt Text deskriptif; field ini wajib.
+- Gambar ambience yang murni dekoratif: centang **Decorative**; Alt Text boleh kosong dan tidak dibacakan screen reader.
+- Website tidak lagi memakai fallback "Brand 1"; gambar dekoratif memakai `alt=""`.
 
 Kalau gallery hanya berisi 1 gambar, tampil jadi gambar lebar tunggal, bukan
 carousel.
@@ -275,6 +280,9 @@ kosong → `MENU`.
 - `Flipbook`: paksa flipbook dengan drag/swipe/tap, tombol, keyboard, dan fullscreen.
 - `Grid`: semua halaman tampil sebagai grid dan bisa diklik untuk zoom.
 - `Pager`: satu halaman dengan tombol panah dan counter.
+
+Setiap panel punya **Alt Text** opsional. Kosong → website memakai
+`<brand> menu — <page label>` (mis. “Samsara menu — Page 3”).
 
 Panel tanpa gambar diabaikan.
 
@@ -576,7 +584,7 @@ aturannya sendiri), barulah perlu buat folder `src/app/nama-brand/page.js`.
 [ ] Tagline terisi
 [ ] Order diisi (default 100; kosong = paling akhir)
 [ ] Status = active, Featured = true
-[ ] Semua Alt Text gallery terisi
+[ ] Alt gambar informatif terisi; gambar dekoratif ditandai Decorative
 [ ] Specifications / Features / Menu / Map terisi sesuai kebutuhan
 [ ] Tombol CTA punya URL https
 [ ] LocalBusiness Type dipilih (None bila NAP belum lengkap)

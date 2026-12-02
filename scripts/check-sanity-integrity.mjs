@@ -1,0 +1,58 @@
+import { createClient } from "@sanity/client";
+
+/**
+ * Read-only integrity check for the brand documents. API writes bypass Studio
+ * validation, so CI runs this against the published dataset before a deploy.
+ */
+const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "p5zu5azj";
+const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
+const reserved = ["samsara", "svarga", "acasa", "outpace", "grove"];
+const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const client = createClient({
+  projectId,
+  dataset,
+  apiVersion: "2024-01-01",
+  useCdn: false,
+  perspective: "published",
+});
+
+const worlds = await client.fetch(
+  `*[_type == "world"]{ _id, name, "slug": slug.current }`
+);
+
+const errors = [];
+const seen = new Map();
+
+for (const world of worlds) {
+  const slug = world.slug;
+
+  if (!slug) {
+    errors.push(`${world._id}: slug kosong`);
+    continue;
+  }
+
+  if (!slugPattern.test(slug)) {
+    errors.push(`${world._id}: slug tidak valid (${slug})`);
+  }
+
+  if (seen.has(slug)) {
+    errors.push(`slug duplikat "${slug}": ${seen.get(slug)} + ${world._id}`);
+  } else {
+    seen.set(slug, world._id);
+  }
+
+  if (reserved.includes(slug) && world._id !== `world-${slug}`) {
+    errors.push(`${world._id}: slug reserved "${slug}" dipakai brand lain`);
+  }
+}
+
+if (errors.length) {
+  console.error(`Sanity integrity failed for ${dataset}:`);
+  for (const error of errors) console.error(`- ${error}`);
+  process.exit(1);
+}
+
+console.log(
+  `Sanity integrity OK: ${worlds.length} brand, ${seen.size} slug unik (${dataset}).`
+);

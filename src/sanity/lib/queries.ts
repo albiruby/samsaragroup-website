@@ -140,7 +140,7 @@ const WORLD_PROJECTION = `{
   "features": features[]{ _key, title, copy },
   menuHeading,
   menuStyle,
-  "menuPanels": menuPanels[]{ _key, tabLabel, "src": image.asset->url },
+  "menuPanels": menuPanels[]{ _key, tabLabel, alt, "src": image.asset->url },
   mapHeading,
   mapLat,
   mapLng,
@@ -197,7 +197,7 @@ export async function getWorlds() {
     );
   } catch (e) {
     console.error("getWorlds failed:", e.message);
-    return [];
+    throw e;
   }
 }
 
@@ -205,7 +205,7 @@ export async function getWorldBySlug(slug: string) {
   if (!slug) return null;
   try {
     return await client.fetch(
-      `*[_type == "world" && slug.current == $slug][0] ${WORLD_PROJECTION}`,
+      `*[_type == "world" && slug.current == $slug] | order(_updatedAt desc, _id asc)[0] ${WORLD_PROJECTION}`,
       { slug },
       revalidate
     );

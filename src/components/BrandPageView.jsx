@@ -13,31 +13,38 @@ import { jsonLdHtml } from "@/lib/jsonld";
 import { siteUrl } from "@/lib/site";
 
 /**
- * Gallery accepts a bare image or a galleryItem wrapper. The wrapper's alt text
- * is kept, because a slide is an image and needs its own description; the old
- * code collapsed both shapes to a URL and lost it.
+ * Gallery uses one shape: a galleryItem with an image, optional alt, and a
+ * decorative flag. Legacy bare images are still accepted so a partially
+ * migrated document cannot break the page.
  */
 function galleryItems(gallery) {
   return (gallery || [])
     .map((item) => {
       if (item && item._type === "galleryItem") {
-        return item.image?.asset
-          ? { src: sizedUrl(item.image, 1600), alt: item.alt || null }
-          : null;
+        if (!item.image?.asset) return null;
+        return {
+          src: sizedUrl(item.image, 1600),
+          alt: item.decorative ? "" : item.alt || "",
+        };
       }
-      return item?.asset ? { src: sizedUrl(item, 1600), alt: null } : null;
+
+      return item?.asset ? { src: sizedUrl(item, 1600), alt: "" } : null;
     })
     .filter(Boolean);
 }
 
 /** Panels keep their own dimensions so the menu layouts can size them correctly. */
-function menuPanels(panels) {
+function menuPanels(panels, brandName) {
   return (panels || [])
     .filter((panel) => panel?.src)
     .map((panel) => ({
       key: panel._key,
       src: panel.src,
-      alt: panel.tabLabel,
+      alt:
+        panel.alt ||
+        (panel.tabLabel
+          ? `${brandName} menu — ${panel.tabLabel}`
+          : `${brandName} menu`),
       tabLabel: panel.tabLabel,
     }));
 }
@@ -155,7 +162,7 @@ export default function BrandPageView({ world, config = {} }) {
   const address = world?.address || config.address || null;
   const whatsapp = world?.whatsapp || config.whatsapp || null;
   const portraitUrl = world?.image ? sizedUrl(world.image, 1100) : config.image || null;
-  const panels = menuPanels(world?.menuPanels);
+  const panels = menuPanels(world?.menuPanels, name);
   const businessSchema = localBusinessSchema({
     world,
     config,
@@ -206,7 +213,7 @@ export default function BrandPageView({ world, config = {} }) {
         <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-16">
           <ScrollReveal>
             <ImageParallax className="w-full">
-              <HeroCarousel images={heroImages} alt={name} />
+              <HeroCarousel images={heroImages} />
             </ImageParallax>
           </ScrollReveal>
         </section>

@@ -58,32 +58,38 @@ url: siteUrl("/brands"),
             <h1 className="text-display-md-mobile md:text-display-md font-display uppercase leading-[0.95] text-on-surface mb-12">BRANDS</h1>
           </TextClipReveal>
         </ScrollReveal>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {brands.map((brand) => (
-            <Link key={brand.name} href={brand.href} className="group block border border-outline-variant overflow-hidden hover:shadow-lg transition-shadow">
-              <div className="relative aspect-[4/5] overflow-hidden">
-                {brand.image ? (
-                  <img src={sizedUrl(brand.image, 600)} alt={brand.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                ) : brand.fallback ? (
-                  <img src={brand.fallback} alt={brand.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                ) : (
-                  <div aria-hidden="true" className="h-full w-full bg-primary" />
-                )}
-                <div className="absolute inset-0 bg-black/30 flex items-center justify-center px-6">
-                  {brand.logo ? (
-                    <img src={brand.logo} alt={brand.name} className="w-[75%] max-w-[280px] max-h-[45%] object-contain brightness-0 invert" />
+        {brands.length === 0 ? (
+          <p className="text-body-md text-on-surface-variant">
+            No brands available.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {brands.map((brand) => (
+              <Link key={brand.name} href={brand.href} className="group block border border-outline-variant overflow-hidden hover:shadow-lg transition-shadow">
+                <div className="relative aspect-[4/5] overflow-hidden">
+                  {brand.image ? (
+                    <img src={sizedUrl(brand.image, 600)} alt={brand.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  ) : brand.fallback ? (
+                    <img src={brand.fallback} alt={brand.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   ) : (
-                    <p className="font-display text-headline-md lg:text-headline-lg uppercase text-white tracking-wide">{brand.name}</p>
+                    <div aria-hidden="true" className="h-full w-full bg-primary" />
                   )}
+                  <div className="absolute inset-0 bg-black/30 flex items-center justify-center px-6">
+                    {brand.logo ? (
+                      <img src={brand.logo} alt={brand.name} className="w-[75%] max-w-[280px] max-h-[45%] object-contain brightness-0 invert" />
+                    ) : (
+                      <p className="font-display text-headline-md lg:text-headline-lg uppercase text-white tracking-wide">{brand.name}</p>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <div className="p-5">
-                <h2 className="font-display text-title-lg uppercase text-on-surface mb-1">{brand.name}</h2>
-                <p className="font-body text-body-sm text-on-surface-variant italic">{brand.tagline}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
+                <div className="p-5">
+                  <h2 className="font-display text-title-lg uppercase text-on-surface mb-1">{brand.name}</h2>
+                  <p className="font-body text-body-sm text-on-surface-variant italic">{brand.tagline}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       <Footer />

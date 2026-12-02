@@ -47,6 +47,9 @@ jobs:
       - name: Audit Sanity for PII
         run: npm run audit:pii
 
+      - name: Check Sanity integrity
+        run: npm run check:sanity
+
       - name: Build
         run: npm run build
 
