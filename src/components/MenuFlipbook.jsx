@@ -31,23 +31,31 @@ function visiblePages(flip, total, showCover) {
 const INITIAL_PAGES = 6;
 const LOOKAHEAD = 6;
 
-/** Read the menu page ratio so a landscape menu gets a landscape book instead
- *  of being letterboxed inside the portrait Samsara spread. */
-function loadImageSize(src) {
+/** Read the ratio from the first page that is already on screen instead of
+ *  downloading the full-size original just to measure it. */
+function readImageSize(image) {
+  const fallback = { width: 1920, height: 2715 };
+
   return new Promise((resolve) => {
-    if (!src) {
-      resolve({ width: 1920, height: 2715 });
+    if (!image) {
+      resolve(fallback);
       return;
     }
 
-    const image = new Image();
-    image.onload = () =>
-      resolve({
-        width: image.naturalWidth || 1920,
-        height: image.naturalHeight || 2715,
-      });
-    image.onerror = () => resolve({ width: 1920, height: 2715 });
-    image.src = src;
+    const done = () =>
+      resolve(
+        image.naturalWidth
+          ? { width: image.naturalWidth, height: image.naturalHeight }
+          : fallback
+      );
+
+    if (image.complete && image.naturalWidth) {
+      done();
+      return;
+    }
+
+    image.addEventListener("load", done, { once: true });
+    image.addEventListener("error", done, { once: true });
   });
 }
 
@@ -90,7 +98,9 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
     async function start() {
       if (!bookRef.current || !total) return;
 
-      const size = await loadImageSize(firstSrc);
+      const firstPage = pageRefs.current[0];
+      const firstImage = firstPage?.querySelector("img");
+      const size = await readImageSize(firstImage);
       if (disposed || !bookRef.current) return;
 
       const isLandscape = size.width > size.height;
