@@ -4,7 +4,8 @@ export const MENU_STYLES = ["auto", "flipbook", "grid", "pager"];
 /**
  * Resolve the CMS menu style plus the number of uploaded pages into the
  * concrete layout the gallery renders. Unknown or missing values behave like
- * the original automatic layout so old documents keep working.
+ * "auto": a single page stays a single image, anything larger uses the
+ * flipbook. Grid and pager remain explicit alternatives.
  */
 export function resolveMenuMode(style, total) {
   if (!Number.isFinite(total) || total <= 0) return "empty";
@@ -14,7 +15,6 @@ export function resolveMenuMode(style, total) {
 
   if (selected === "grid") return "grid";
   if (selected === "pager") return "pager";
-  if (selected === "flipbook") return "flipbook";
 
-  return total === 2 ? "pair" : "flipbook";
+  return "flipbook";
 }

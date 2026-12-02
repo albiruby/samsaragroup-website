@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MENU_STYLES, resolveMenuMode } from "../src/lib/menu-style.mjs";
 
-test("auto keeps the original page-count rule", () => {
+test("auto uses the flipbook for every menu with at least two pages", () => {
   assert.equal(resolveMenuMode("auto", 1), "single");
-  assert.equal(resolveMenuMode("auto", 2), "pair");
+  assert.equal(resolveMenuMode("auto", 2), "flipbook");
   assert.equal(resolveMenuMode("auto", 36), "flipbook");
 });
 
 test("missing or unknown values fall back to auto", () => {
-  assert.equal(resolveMenuMode(undefined, 2), "pair");
+  assert.equal(resolveMenuMode(undefined, 2), "flipbook");
   assert.equal(resolveMenuMode("old-pager", 5), "flipbook");
 });
 

@@ -97,7 +97,7 @@ lagi `sections[]`; tidak ada section yang bisa diurutkan ulang atau diduplikasi.
 | `specifications[]` | Tabel spesifikasi |
 | `features[]` | Grid kartu fitur (di atas blok dua kolom) |
 | `menuStyle` | Gaya menu: `auto` / `flipbook` / `grid` / `pager` |
-| `menuPanels[]` | Halaman menu; `auto` = 1 gambar / 2 kolom / flipbook 3+ |
+| `menuPanels[]` | Halaman menu; `auto` = 1 gambar / flipbook 2+ |
 | `mapLat`/`mapLng` | Peta FIND US |
 | `tagline` | Judul baris dropdown + tagline di bawah judul |
 | `image` | Gambar di kartu `/brands` |
@@ -271,7 +271,7 @@ kosong → `MENU`.
 
 **Menu Style** menentukan tampilannya:
 
-- `Otomatis` (default): 1 panel = gambar tunggal, 2 panel = dua kolom, 3+ = flipbook.
+- `Otomatis` (default): 1 panel = gambar tunggal, 2+ = flipbook.
 - `Flipbook`: paksa flipbook dengan drag/swipe/tap, tombol, keyboard, dan fullscreen.
 - `Grid`: semua halaman tampil sebagai grid dan bisa diklik untuk zoom.
 - `Pager`: satu halaman dengan tombol panah dan counter.

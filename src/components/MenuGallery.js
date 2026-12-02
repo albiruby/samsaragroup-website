@@ -8,8 +8,7 @@ import { resolveMenuMode } from "@/lib/menu-style";
 /**
  * A brand menu has one source in Sanity (`menuPanels`) and four possible
  * presentations. The `variant` comes from the brand's "Menu Style" field;
- * "auto" keeps the original rule: one page alone, two side by side, three or
- * more as the flipbook.
+ * "auto" is the flipbook for two or more pages and a single image for one.
  */
 
 function MenuHeading({ heading }) {
@@ -140,7 +139,6 @@ export default function MenuGallery({ panels = [], heading = "MENU", variant = "
 
   if (mode === "empty") return null;
   if (mode === "single") return <MenuSingle panel={images[0]} heading={heading} />;
-  if (mode === "pair") return <MenuGrid images={images} heading={heading} />;
   if (mode === "grid") {
     return <MenuGrid images={images} heading={heading} wide={total > 2} />;
   }
