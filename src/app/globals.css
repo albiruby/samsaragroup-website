@@ -261,6 +261,11 @@
   outline-offset: 4px;
 }
 
+.menu-pager:focus-visible {
+  outline: 2px solid var(--color-terracotta, #a86b52);
+  outline-offset: 4px;
+}
+
 .flipbook-frame {
   width: 100%;
   max-width: 760px;

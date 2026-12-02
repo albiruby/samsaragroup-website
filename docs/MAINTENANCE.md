@@ -102,7 +102,7 @@ Field yang **dibaca** (paling relevan):
 - `name`, `slug`, `tagline`, `description`, `image`, `gallery`, `logo`
 - `specsHeading`, `specifications[]` (tabel label/value)
 - `featuresHeading`, `features[]` (grid kartu fitur)
-- `menuHeading`, `menuPanels[]` (satu panel = satu halaman menu)
+- `menuHeading`, `menuStyle`, `menuPanels[]` (satu panel = satu halaman menu; `menuStyle`: auto/flipbook/grid/pager)
 - `mapHeading`, `mapLat`, `mapLng`, `mapZoom`
 - `ctas[]` (`kind`, `label`, `url`) — tombol aksi
 - `instagramUrl` — tombol Instagram
@@ -174,7 +174,7 @@ Semua memakai `BrandPageView`. Sumber tiap bagian:
 | Kartu fitur | `featuresHeading` + `features[]` | tidak dirender (hanya Outpace) |
 | Foto kolom kanan | `image` | file lokal |
 | Tombol aksi | `ctas` + `instagramUrl` | `actions` di `brand-pages.js` (Acasa: padel/receptionist/roomrate) |
-| Menu | `menuHeading` + `menuPanels[]` | placeholder "Menu coming soon" untuk Grove/Outpace |
+| Menu | `menuHeading` + `menuStyle` + `menuPanels[]` | `menuStyle`: auto/flipbook/grid/pager; placeholder "Menu coming soon" untuk Grove/Outpace |
 | Peta FIND US | `mapHeading` + `mapLat/Lng/Zoom` | `coords` di `brand-pages.js` |
 | Teks FIND US | `address` + `whatsapp` + `tagline` | baris disembunyikan kalau kosong |
 | Jam buka | `hours` | blok tidak dirender |

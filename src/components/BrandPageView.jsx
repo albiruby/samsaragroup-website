@@ -30,7 +30,7 @@ function galleryItems(gallery) {
     .filter(Boolean);
 }
 
-/** Panels keep their own dimensions so the menu pager can size them correctly. */
+/** Panels keep their own dimensions so the menu layouts can size them correctly. */
 function menuPanels(panels) {
   return (panels || [])
     .filter((panel) => panel?.src)
@@ -299,7 +299,7 @@ export default function BrandPageView({ world, config = {} }) {
                 {world?.menuHeading || "MENU"}
               </h2>
             </TextClipReveal>
-            <MenuGallery panels={panels} heading="" />
+            <MenuGallery panels={panels} heading="" variant={world?.menuStyle || "auto"} />
           </ScrollReveal>
         </section>
       ) : config.menuPlaceholder ? (

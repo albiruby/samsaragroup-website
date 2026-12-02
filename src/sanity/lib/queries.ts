@@ -139,6 +139,7 @@ const WORLD_PROJECTION = `{
   featuresHeading,
   "features": features[]{ _key, title, copy },
   menuHeading,
+  menuStyle,
   "menuPanels": menuPanels[]{ _key, tabLabel, "src": image.asset->url },
   mapHeading,
   mapLat,

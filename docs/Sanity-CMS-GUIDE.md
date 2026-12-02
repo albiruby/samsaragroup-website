@@ -96,7 +96,8 @@ lagi `sections[]`; tidak ada section yang bisa diurutkan ulang atau diduplikasi.
 | `description` | Paragraf pembuka di blok dua kolom |
 | `specifications[]` | Tabel spesifikasi |
 | `features[]` | Grid kartu fitur (di atas blok dua kolom) |
-| `menuPanels[]` | Menu: 1 gambar / 2 kolom / pager 3+ |
+| `menuStyle` | Gaya menu: `auto` / `flipbook` / `grid` / `pager` |
+| `menuPanels[]` | Halaman menu; `auto` = 1 gambar / 2 kolom / flipbook 3+ |
 | `mapLat`/`mapLng` | Peta FIND US |
 | `tagline` | Judul baris dropdown + tagline di bawah judul |
 | `image` | Gambar di kartu `/brands` |
@@ -268,9 +269,12 @@ Section peta **tidak muncul** kalau Latitude atau Longitude kosong.
 Isi **Menu Panels** di grup **6 — Menu**. `Menu Heading` jadi judul section;
 kosong → `MENU`.
 
-- 1 panel = gambar tunggal
-- 2 panel = dua kolom
-- 3+ panel = pager dengan counter dan tombol panah
+**Menu Style** menentukan tampilannya:
+
+- `Otomatis` (default): 1 panel = gambar tunggal, 2 panel = dua kolom, 3+ = flipbook.
+- `Flipbook`: paksa flipbook dengan drag/swipe/tap, tombol, keyboard, dan fullscreen.
+- `Grid`: semua halaman tampil sebagai grid dan bisa diklik untuk zoom.
+- `Pager`: satu halaman dengan tombol panah dan counter.
 
 Panel tanpa gambar diabaikan.
 
@@ -714,7 +718,7 @@ Setiap field `world`, grouped:
 
 **Feature Cards** — `featuresHeading`, `features[]`
 
-**Menu** — `menuHeading`, `menuPanels[]`
+**Menu** — `menuHeading`, `menuStyle`, `menuPanels[]`
 
 **Location & Map** — `mapHeading`, `mapLat`, `mapLng`, `mapZoom`, `address`,
 `whatsapp`, `hours[]`

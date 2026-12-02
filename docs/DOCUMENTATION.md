@@ -315,7 +315,7 @@ Sejak 14 November 2026 kelima brand memakai renderer yang sama (`BrandPageView`)
 | Foto kolom kanan | `image` | file lokal per brand |
 | Tombol aksi | `ctas[]` + `instagramUrl` | `actions` di `brand-pages.js` |
 | Gambar preview sosial | `socialImage` | foto brand; dipotong 1200×630 JPEG oleh `ogImageUrl()` |
-| Menu | `menuHeading` + `menuPanels[]` | placeholder **Menu coming soon** untuk Grove & Outpace; brand lain tanpa menu → tidak dirender |
+| Menu | `menuHeading` + `menuStyle` + `menuPanels[]` | `menuStyle`: `auto` (default; 1 tunggal, 2 kolom, 3+ flipbook), `flipbook`, `grid`, atau `pager`. Placeholder **Menu coming soon** untuk Grove & Outpace; brand lain tanpa menu → tidak dirender |
 | Peta FIND US | `mapHeading` + `mapLat/mapLng/mapZoom` | `coords` di `brand-pages.js` |
 | Alamat | `address` | `brand-pages.js`; baris disembunyikan kalau tetap kosong |
 | Nomor WhatsApp | `whatsapp` | `brand-pages.js`; baris disembunyikan kalau tetap kosong |
@@ -357,7 +357,7 @@ Di `src/components/` (±30 file).
 | `BrandPageView.jsx` | renderer bersama kelima halaman brand: hero, carousel, fitur, kolom copy+spesifikasi, menu, peta/alamat/jam |
 | `CareerList.jsx` | daftar lowongan + filter departemen + chip **Posted At** |
 | `HeroCarousel.js` | carousel hero halaman brand (dot `aria-label="Go to image N"`) |
-| `MenuGallery.js` | menu brand dari `menuPanels`: 1 gambar tunggal, 2 kiri–kanan, 3+ flipbook |
+| `MenuGallery.js` | menu brand dari `menuPanels` + `menuStyle`: `auto` (1 tunggal, 2 kiri–kanan, 3+ flipbook), atau paksa `flipbook`, `grid`, `pager` |
 | `MenuFlipbook.jsx` | flipbook 3D (`page-flip`/StPageFlip, MIT): spread desktop maks 760px, single 380px, drag/swipe/tap/fling di mobile, keyboard, fullscreen, dan fallback **View all pages** |
 | `ScrollMarquee.js`, `BrandMarquee.js`, `NumberCounter.js` | marquee, deretan logo brand (footer & Career), & angka berjalan |
 | `ZoomableImage.js`, `ImageParallax.js` | zoom klik & parallax |
@@ -400,7 +400,7 @@ Dokumen terbesar, terbagi **10 grup** di Studio. Urutan grup sama dengan urutan 
 | **3 - Hero** | `heroEyebrow`, `heroTitle`, `gallery[]` |
 | **4 - Intro & Specifications** | `description`, `specsHeading`, `specifications[]` |
 | **5 - Feature Cards** | `featuresHeading`, `features[]` |
-| **6 - Menu** | `menuHeading`, `menuPanels[]` |
+| **6 - Menu** | `menuHeading`, `menuStyle`, `menuPanels[]` |
 | **7 - Location & Map** | `mapHeading`, `mapLat`, `mapLng`, `mapZoom`, `address`, `whatsapp`, `hours[]` |
 | **8 - Contact & Links** | `instagramUrl`, `ctas[]` (`kind`, `label`, `url`) |
 | **9 - SEO** | `seoTitle`, `seoDescription`, `socialImage`, `noIndex`, `localBusinessType` |
@@ -418,7 +418,8 @@ Catatan tipe masuk:
 - `order`: default 100; angka kecil tampil lebih dulu, kosong berarti paling akhir.
 - `logo`: dipakai sebagai judul hero halaman brand. Kosong → nama brand tampil sebagai teks.
 - `whatsapp`: nomor yang **ditampilkan** di blok FIND US (boleh memakai `+` dan garis). Berbeda dari `contactInfo.whatsapp[].phone` yang dipakai untuk tautan `wa.me`.
-- `menuPanels[]`: **satu panel = satu halaman menu**. Jumlah panel menentukan tampilan (1 / 2 / 3+).
+- `menuPanels[]`: **satu panel = satu halaman menu**. Jumlah panel menentukan tampilan otomatis (1 / 2 / 3+).
+- `menuStyle`: `auto` (default), `flipbook`, `grid`, atau `pager`. Pilih di Studio grup **6 - Menu** untuk memaksa tampilan; `auto` memakai aturan jumlah panel.
 - `localBusinessType`: tipe JSON-LD LocalBusiness. `none` = tidak ada schema; hanya dipakai bila `address` atau `whatsapp` terisi.
 
 ### 7.2 `event` — `/events`
