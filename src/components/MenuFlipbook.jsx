@@ -12,16 +12,44 @@ import ZoomableImage from "@/components/ZoomableImage";
  * here.
  */
 
-function visiblePages(flip, total) {
+function visiblePages(flip, total, showCover) {
   if (!flip) return [0];
+
   const index = flip.getCurrentPageIndex();
-  if (flip.getOrientation() === "portrait" || index <= 0) return [index];
+  if (flip.getOrientation() === "portrait") return [index];
+
+  if (!showCover) {
+    if (index % 2 === 1) return [index - 1, index];
+    return index + 1 < total ? [index, index + 1] : [index];
+  }
+
+  if (index <= 0) return [0];
   if (index % 2 === 0) return [index];
   return index + 1 < total ? [index, index + 1] : [index];
 }
 
 const INITIAL_PAGES = 6;
 const LOOKAHEAD = 6;
+
+/** Read the menu page ratio so a landscape menu gets a landscape book instead
+ *  of being letterboxed inside the portrait Samsara spread. */
+function loadImageSize(src) {
+  return new Promise((resolve) => {
+    if (!src) {
+      resolve({ width: 1920, height: 2715 });
+      return;
+    }
+
+    const image = new Image();
+    image.onload = () =>
+      resolve({
+        width: image.naturalWidth || 1920,
+        height: image.naturalHeight || 2715,
+      });
+    image.onerror = () => resolve({ width: 1920, height: 2715 });
+    image.src = src;
+  });
+}
 
 /** Sanity serves resized variants from the asset URL, so the flipbook does not
  *  need to pull the full 1920px original for a 380px page. */
@@ -33,7 +61,10 @@ function pageSrcSet(src) {
 
 export default function MenuFlipbook({ images = [], heading = "MENU" }) {
   const total = images.length;
+  const showCover = total > 2;
+  const firstSrc = images[0]?.src;
   const bookRef = useRef(null);
+  const frameRef = useRef(null);
   const pageRefs = useRef([]);
   const flipRef = useRef(null);
   const nativeFlipRef = useRef(null);
@@ -44,6 +75,8 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
   const slowTurnUntilRef = useRef(0);
   const suppressMouseUntilRef = useRef(0);
   const [ready, setReady] = useState(false);
+  const [landscape, setLandscape] = useState(false);
+  const [imageSize, setImageSize] = useState({ width: 1920, height: 2715 });
   const [loadedUntil, setLoadedUntil] = useState(Math.min(total, INITIAL_PAGES));
   const [label, setLabel] = useState(total ? `1 / ${total}` : "");
   const [canPrev, setCanPrev] = useState(false);
@@ -56,6 +89,17 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
 
     async function start() {
       if (!bookRef.current || !total) return;
+
+      const size = await loadImageSize(firstSrc);
+      if (disposed || !bookRef.current) return;
+
+      const isLandscape = size.width > size.height;
+      setLandscape(isLandscape);
+      setImageSize(size);
+      if (frameRef.current) {
+        frameRef.current.style.maxWidth = isLandscape ? "1024px" : "760px";
+      }
+
       const { PageFlip } = await import("page-flip");
       if (disposed || !bookRef.current) return;
 
@@ -65,19 +109,19 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       flip = new PageFlip(bookRef.current, {
-        width: 1920,
-        height: 2715,
+        width: size.width,
+        height: size.height,
         size: "stretch",
-        minWidth: 340,
-        maxWidth: 760,
-        minHeight: 480,
+        minWidth: isLandscape ? 280 : 340,
+        maxWidth: isLandscape ? 512 : 760,
+        minHeight: isLandscape ? 220 : 480,
         maxHeight: 1080,
         drawShadow: true,
         maxShadowOpacity: reduceMotion ? 0.3 : 0.55,
         flippingTime: reduceMotion ? 1 : 800,
         usePortrait: true,
         autoSize: true,
-        showCover: true,
+        showCover,
         mobileScrollSupport: true,
         swipeDistance: 30,
         showPageCorners: true,
@@ -89,7 +133,7 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
 
       const sync = () => {
         if (disposed || !flip) return;
-        const visible = visiblePages(flip, total);
+        const visible = visiblePages(flip, total, showCover);
         const last = visible[visible.length - 1];
         const startPage = visible[0] + 1;
         const endPage = last + 1;
@@ -201,7 +245,7 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
       nativeFlipRef.current = null;
       if (flip) flip.destroy?.();
     };
-  }, [total]);
+  }, [total, firstSrc, showCover]);
 
   const goNext = useCallback(() => {
     if (nativeFlipRef.current && canNext) nativeFlipRef.current.next("top");
@@ -420,7 +464,10 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
             slowTurnUntilRef.current = 0;
           }}
         >
-          <div className="flipbook-frame">
+          <div
+            ref={frameRef}
+            className={`flipbook-frame ${landscape ? "is-landscape" : ""}`}
+          >
             <div
               ref={bookRef}
               className="flipbook-book"
@@ -432,15 +479,21 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
                     pageRefs.current[index] = element;
                   }}
                   className="flipbook-page"
-                  data-density={index === 0 || index === total - 1 ? "hard" : "soft"}
+                  data-density={
+                    index === total - 1 || (showCover && index === 0) ? "hard" : "soft"
+                  }
                 >
                   {index < loadedUntil ? (
                     <img
                       src={panel.src}
                       srcSet={pageSrcSet(panel.src)}
-                      sizes="(min-width: 1024px) 380px, 88vw"
-                      width={1920}
-                      height={2715}
+                      sizes={
+                        landscape
+                          ? "(min-width: 1024px) 512px, 88vw"
+                          : "(min-width: 1024px) 380px, 88vw"
+                      }
+                      width={imageSize.width}
+                      height={imageSize.height}
                       alt={panel.alt || panel.tabLabel || `Menu page ${index + 1}`}
                       decoding="async"
                       draggable={false}

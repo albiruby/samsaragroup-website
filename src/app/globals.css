@@ -272,6 +272,10 @@
   margin-inline: auto;
 }
 
+.flipbook-frame.is-landscape {
+  max-width: 1024px;
+}
+
 .flipbook-book {
   position: relative;
   width: 100%;

@@ -358,7 +358,7 @@ Di `src/components/` (±30 file).
 | `CareerList.jsx` | daftar lowongan + filter departemen + chip **Posted At** |
 | `HeroCarousel.js` | carousel hero halaman brand (dot `aria-label="Go to image N"`) |
 | `MenuGallery.js` | menu brand dari `menuPanels` + `menuStyle`: `auto` (1 tunggal, 2+ flipbook), atau paksa `flipbook`, `grid`, `pager` |
-| `MenuFlipbook.jsx` | flipbook 3D (`page-flip`/StPageFlip, MIT): spread desktop maks 760px, single 380px, drag/swipe/tap/fling di mobile, keyboard, fullscreen, dan fallback **View all pages** |
+| `MenuFlipbook.jsx` | flipbook 3D (`page-flip`/StPageFlip, MIT): spread desktop maks 760px (portrait) / 1024px (landscape), single 380px, drag/swipe/tap/fling di mobile, keyboard, fullscreen, dan fallback **View all pages** |
 | `ScrollMarquee.js`, `BrandMarquee.js`, `NumberCounter.js` | marquee, deretan logo brand (footer & Career), & angka berjalan |
 | `ZoomableImage.js`, `ImageParallax.js` | zoom klik & parallax |
 
