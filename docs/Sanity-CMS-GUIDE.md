@@ -483,42 +483,48 @@ Menu di Sanity berupa daftar gambar halaman menu.
 | **Tab Label** | ya | Label di atas gambar. Untuk 1 panel boleh dikosongkan. |
 | **Menu Image** | ya | Gambar halaman menu, **format vertikal (potret)**. |
 
-### 4.2 Cara tampil ditentukan jumlah panel
+### 4.2 Cara tampil ditentukan Menu Style
 
-Website otomatis menyesuaikan:
+Default-nya **Otomatis**:
 
 | Jumlah panel | Tampilan |
 |---|---|
-| 1 | Satu gambar besar, bisa di-zoom |
-| 2 | Dua kolom.side by side |
-| 3 atau lebih | Pager: panah kiri/kanan + angka halaman |
+| 1 | Satu gambar besar |
+| 2 atau lebih | Flipbook |
 
-Jadi untuk menu 36 halaman Samsara: tambah 36 panel, website otomatis jadi
-pager. **Jangan** mengirim semua gambar sekaligus — itu berat dan lambat.
+**Menu Style** bisa memaksa tampilan lain:
+
+- `Otomatis` — aturan di atas.
+- `Flipbook` — paksa flipbook walau hanya 1 panel.
+- `Grid semua halaman` — semua panel tampil sebagai grid.
+- `Pager satu halaman` — satu panel per halaman dengan tombol prev/next.
+
+Untuk menu 36 halaman Samsara, 36 panel otomatis menjadi flipbook. **Jangan**
+mengirim semua gambar sekaligus — flipbook memuat gambar secara bertahap.
 
 ### 4.3 Cara melihat menu
 
-Semua panel memakai tampilan yang sama: gambar dalam border dan klik untuk
-zoom. Kalau panel lebih dari satu, panah kiri/kanan keyboard pindah halaman.
-Tidak ada pilihan layout.
+Flipbook bisa dibalik dengan drag/swipe, tap sisi halaman, tombol panah,
+keyboard kiri/kanan, atau fling. Ada tombol **View all pages** dan
+**Fullscreen**. Halaman pertama dan terakhir dibuat keras seperti sampul.
 
 ### 4.4 Memberi nama halaman yang jelas
 
-Untuk menu panjang seperti Samsara, Tab Label otomatis diisi `Page 1`, `Page 2`,
-dan seterusnya. Boleh diganti dengan nama sebenarnya: `Drinks`, `Main Course`,
-`Dessert`.
+Tab Label dipakai sebagai label di Studio dan alt text. Kalau Alt Text
+dikosongkan, website memakai `<brand> menu — <Tab Label>`.
 
-Kalau Tab Label dikosongkan, fallback ke `Menu`.
+Untuk menu panjang, label bisa berupa nama section: `Cover`, `Mains`,
+`Coffee 1`, dan seterusnya.
 
 ### 4.5 Format gambar
 
-- **Rasio:** vertikal (potret) paling cocok, sekitar 3:4 atau 2:3
-- **Resolusi:** 1200–2000 px lebar cukup
-- **Format:** WebP atau JPG
-- **Ukuran file:** di bawah 500 KB per gambar lebih baik
+- **Rasio:** potret atau landscape; flipbook menyesuaikan rasio halaman pertama.
+- **Resolusi:** 1200–2000 px lebar cukup.
+- **Format:** WebP (paling ringan) atau JPG.
+- **Ukuran file:** di bawah 500 KB per gambar lebih baik.
 
-Menu 36 halaman × 500 KB = 18 MB. Kalau halaman terasa lambat, kompres dulu
-sebelum upload.
+Menu 36 halaman × 500 KB = 18 MB. Flipbook memuat bertahap, tapi tetap
+kompres sebelum upload.
 
 ### 4.6 Data menu saat ini
 
@@ -528,7 +534,7 @@ sebelum upload.
 | Svarga | 1 | `Main Menu` |
 | Acasa | 2 | `Food`, `Beverages` |
 | Outpace | 0 | — |
-| Grove | 0 | — |
+| Grove | 11 | `Cover`, `Mains`, `Toast`, `Sides 1`, `Sides 2`, `Coffee 1`, `Coffee 2`, `Fruit Punch 1`, `Fruit Punch 2`, `Milk Based`, `Tea Based` |
 
 ---
 
