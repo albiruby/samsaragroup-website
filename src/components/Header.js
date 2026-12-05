@@ -172,7 +172,7 @@ export default function Header() {
   };
 
   const panelWidth = brandsAreFlat
-    ? "min(880px, calc(100vw - 2rem))"
+    ? "min(760px, calc(100vw - 2rem))"
     : "min(680px, calc(100vw - 2rem))";
 
   return (
@@ -228,10 +228,13 @@ export default function Header() {
                   role="region"
                   aria-label="Brands menu"
                   className="flex max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface shadow-lg"
-                  style={{ width: panelWidth }}
+                  style={{
+                    width: panelWidth,
+                    ...(brandsAreFlat ? { maxHeight: "min(70vh, 420px)" } : {}),
+                  }}
                 >
-                  <div className="relative shrink-0 border-b border-outline-variant px-4 py-3" role="search">
-                    <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-on-surface-variant/60" />
+                  <div className="relative shrink-0 border-b border-outline-variant px-3.5 py-2.5" role="search">
+                    <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-on-surface-variant/60" />
                     <label htmlFor="desktop-brand-search" className="sr-only">
                       Search brands
                     </label>
@@ -243,7 +246,7 @@ export default function Header() {
                       placeholder="Search brands"
                       autoComplete="off"
                       spellCheck="false"
-                      className="desktop-brand-search w-full bg-transparent py-1.5 pl-7 pr-10 font-body text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none"
+                      className="desktop-brand-search w-full bg-transparent py-1 pl-6 pr-10 font-body text-[11px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none"
                     />
                     {brandQuery && (
                       <button
@@ -281,20 +284,22 @@ export default function Header() {
                             key={`${brand.category}-${brand.href}`}
                             href={brand.href}
                             onClick={closeBrands}
-                            className="group flex items-center justify-between gap-6 border-b border-outline-variant/50 px-5 py-3.5 last:border-b-0 hover:bg-surface-container-low transition-colors"
+                            className="group flex items-center justify-between gap-3 border-b border-outline-variant/50 px-3.5 py-2.5 last:border-b-0 transition-colors hover:bg-surface-container-low"
                           >
                             <span className="min-w-0">
-                              <span className="block font-label text-[11px] uppercase tracking-[0.14em] text-on-surface-variant/70">
+                              <span className="block truncate text-[9px] uppercase tracking-[0.12em] text-on-surface-variant/70">
                                 {brand.category}
                               </span>
-                              <span className="mt-1 block font-label text-label-sm font-bold uppercase tracking-[0.14em] text-on-surface">
-                                {brand.label}
-                              </span>
-                              <span className="mt-0.5 block font-body text-body-sm italic text-on-surface-variant">
-                                {brand.speciality}
+                              <span className="mt-0.5 flex min-w-0 items-baseline gap-2">
+                                <span className="truncate font-label text-[11px] font-bold uppercase tracking-[0.12em] text-on-surface">
+                                  {brand.label}
+                                </span>
+                                <span className="truncate font-body text-[10px] italic text-on-surface-variant">
+                                  {brand.speciality}
+                                </span>
                               </span>
                             </span>
-                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-on-surface-variant/50 transition-transform group-hover:translate-x-0.5" />
+                            <ArrowRight className="h-3 w-3 shrink-0 text-on-surface-variant/50 transition-transform group-hover:translate-x-0.5" />
                           </Link>
                         ))
                       ) : (
@@ -315,22 +320,24 @@ export default function Header() {
                             key={`${cat.name}-${brand.href}`}
                             href={brand.href}
                             onClick={closeBrands}
-                            className={`group flex items-center justify-between gap-6 border-b border-outline-variant/50 px-5 py-3.5 odd:border-r last:border-r-0 hover:bg-surface-container-low transition-colors ${
+                            className={`group flex items-center justify-between gap-3 border-b border-outline-variant/50 px-3.5 py-2.5 odd:border-r last:border-r-0 transition-colors hover:bg-surface-container-low ${
                               spansTwo ? "col-span-2" : ""
                             }`}
                           >
                             <span className="min-w-0">
-                              <span className="block font-label text-[11px] uppercase tracking-[0.14em] text-on-surface-variant/70">
+                              <span className="block truncate text-[9px] uppercase tracking-[0.12em] text-on-surface-variant/70">
                                 {cat.name}
                               </span>
-                              <span className="mt-1 block font-label text-label-sm font-bold uppercase tracking-[0.14em] text-on-surface">
-                                {brand.label}
-                              </span>
-                              <span className="mt-0.5 block font-body text-body-sm italic text-on-surface-variant">
-                                {brand.speciality}
+                              <span className="mt-0.5 flex min-w-0 items-baseline gap-2">
+                                <span className="truncate font-label text-[11px] font-bold uppercase tracking-[0.12em] text-on-surface">
+                                  {brand.label}
+                                </span>
+                                <span className="truncate font-body text-[10px] italic text-on-surface-variant">
+                                  {brand.speciality}
+                                </span>
                               </span>
                             </span>
-                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-on-surface-variant/50 transition-transform group-hover:translate-x-0.5" />
+                            <ArrowRight className="h-3 w-3 shrink-0 text-on-surface-variant/50 transition-transform group-hover:translate-x-0.5" />
                           </Link>
                         );
                       })}
@@ -413,7 +420,7 @@ export default function Header() {
                       <Link
                         href="/brands"
                         onClick={closeBrands}
-                        className="block px-5 py-3.5 font-label text-label-sm tracking-[0.14em] uppercase text-on-surface hover:text-terracotta transition-colors"
+                        className="block px-4 py-2.5 font-label text-[10px] tracking-[0.14em] uppercase text-on-surface hover:text-terracotta transition-colors"
                       >
                         {seeAllLabel}
                       </Link>
