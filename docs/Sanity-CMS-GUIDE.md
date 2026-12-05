@@ -456,6 +456,10 @@ yang pertama.
    brand otomatis (`The X - Samsara`) supaya tidak konflik.
 5. **`seeAllLabel` kosong = tautan disembunyikan.** `emptyLabel` kosong = teks
    placeholder tidak tampil.
+6. **Brand yang belum masuk row mana pun** dikelompokkan ke satu baris
+   **More Brands** — bukan satu baris per brand. Tambahkan ke row kurasi
+   supaya kategorinya tepat. Di mobile, BRANDS membuka daftar kategori dengan
+   pencarian; pilih kategori untuk melihat brand-nya.
 
 #### Isi saat ini
 
@@ -467,8 +471,8 @@ yang pertama.
 | 4 | The Runners Club | Outpace |
 | 5 | The City Backyard | Grove |
 
-Brand baru **wajib** ditambahkan ke sini, kalau tidak dia tidak akan muncul di
-dropdown mana pun.
+Brand baru sebaiknya ditambahkan ke row yang tepat. Kalau belum, dia tetap
+muncul di baris **More Brands** dan di `/brands`.
 
 ---
 
@@ -559,8 +563,9 @@ kompres sebelum upload.
 7. **WAJIB:** buka **Header Menu — BRANDS Dropdown** → `Rows` → tambah baris
    baru → isi **Row Title** → pilih brand di **Brands**
 
-> **Langkah 7 sering terlupakan.** Tanpa itu, brand baru akan muncul di `/brands`
-> tapi **tidak muncul di dropdown BRANDS** mana pun.
+> **Langkah 7 sering terlupakan.** Tanpa itu, brand baru masuk ke baris
+> **More Brands** di dropdown. Tambahkan ke row kurasi supaya tampil di
+> kategori yang benar.
 
 > **Slug terkunci.** `samsara`, `svarga`, `acasa`, `outpace`, `grove` dipakai
 > route statis di kode. Studio akan menolak slug itu untuk brand baru dengan
@@ -695,10 +700,13 @@ Periksa:
 ### Brand tidak muncul di dropdown navigasi
 
 Dropdown dibaca dari dokumen **Header Menu — BRANDS Dropdown**. Sejak
-2026-11-26, brand publik yang belum dimasukkan ke `Rows` **otomatis tampil
-sebagai baris sendiri** (judulnya dari `tagline`). Jadi brand baru tidak lagi
-hilang dari header. Untuk mengelompokkan, tambahkan ke `Rows`; baris otomatis
-hilang setelah revalidate.
+2026-12-05, brand publik yang belum dimasukkan ke `Rows` dikelompokkan ke satu
+baris **More Brands** — bukan satu baris per brand. Jadi brand baru tidak hilang
+dari header, tapi kategori tidak ikut membengkak. Untuk kategori yang tepat,
+tambahkan ke `Rows`; brand itu keluar dari **More Brands** setelah revalidate.
+
+Di mobile, BRANDS membuka panel kategori dengan pencarian. Pilih kategori untuk
+melihat daftar brand-nya; tombol Back kembali ke kategori atau menu utama.
 
 Cek juga: `Status` = `active` dan `Featured` = `true`.
 
@@ -982,8 +990,8 @@ supaya website tidak ikut rusak.
 1. **Sanity = sumber kebenaran.** Website cuma membaca.
 2. **Ubah konten** → Publish → tunggu 60 detik → hard refresh.
 3. **Ubah schema** → `npx sanity deploy` wajib, tidak cukup push GitHub.
-4. **Brand baru wajib masuk ke BRANDS Dropdown**, kalau tidak tidak muncul di
-   dropdown.
+4. **Brand baru sebaiknya masuk ke BRANDS Dropdown**; kalau belum, muncul di
+   baris **More Brands**.
 5. **`featured = false`** = brand hilang total dari daftar.
 6. **Jangan pakai slug** `samsara`/`svarga`/`acasa`/`outpace`/`grove` untuk
    brand baru.

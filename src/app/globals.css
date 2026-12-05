@@ -89,6 +89,27 @@
 .mobile-menu-overlay.open { opacity: 1; visibility: visible; }
 .mobile-menu-overlay .menu-scroll { scrollbar-width: none; }
 .mobile-menu-overlay .menu-scroll::-webkit-scrollbar { display: none; }
+.mobile-menu-close {
+  top: max(1rem, env(safe-area-inset-top));
+}
+.mobile-menu-main {
+  padding-top: max(5rem, calc(env(safe-area-inset-top) + 4rem));
+  padding-bottom: max(6rem, calc(env(safe-area-inset-bottom) + 4rem));
+}
+.mobile-menu-subview {
+  padding-top: max(4rem, calc(env(safe-area-inset-top) + 3.5rem));
+  padding-bottom: max(6rem, calc(env(safe-area-inset-bottom) + 4rem));
+}
+.mobile-menu-footer {
+  bottom: max(2rem, calc(env(safe-area-inset-bottom) + 1rem));
+}
+.mobile-menu-overlay input[type="search"]::-webkit-search-cancel-button,
+.mobile-menu-overlay input[type="search"]::-webkit-search-decoration,
+.desktop-brand-search::-webkit-search-cancel-button,
+.desktop-brand-search::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
 .mobile-menu-overlay nav > a {
   opacity: 0; transform: translateY(12px);
   transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1), transform 400ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;

@@ -1,22 +1,114 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useBrandNav } from "./BrandsProvider.jsx";
 import { mobileNav } from "@/lib/nav";
+
+function Chevron({ direction = "right", className = "" }) {
+  const path =
+    direction === "left"
+      ? "M8 3L4 6L8 9"
+      : direction === "down"
+        ? "M3 4.5L6 7.5L9 4.5"
+        : "M4.5 3L7.5 6L4.5 9";
+
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+    >
+      <path d={path} />
+    </svg>
+  );
+}
 
 export default function MobileMenu({ isOpen, onClose }) {
   const { categories: brandCategories, seeAllLabel } = useBrandNav();
   const closeButtonRef = useRef(null);
   const previousFocusRef = useRef(null);
-  const [brandsOpen, setBrandsOpen] = useState(false);
-  const [openCat, setOpenCat] = useState(null);
+  const brandsButtonRef = useRef(null);
+  const subnavBackRef = useRef(null);
+  const scrollRef = useRef(null);
+
+  const [menuView, setMenuView] = useState("menu");
+  const [brandView, setBrandView] = useState("categories");
+  const [activeCat, setActiveCat] = useState(null);
+  const [query, setQuery] = useState("");
+
+  const activeCategory = brandCategories.find((cat) => cat.name === activeCat) || null;
+  const showingBrandList = brandView === "brands" && Boolean(activeCategory);
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const allBrands = useMemo(
+    () =>
+      brandCategories.flatMap((cat) =>
+        (cat.brands || []).map((brand) => ({ ...brand, category: cat.name }))
+      ),
+    [brandCategories]
+  );
+
+  const results = useMemo(() => {
+    if (!normalizedQuery) return [];
+    return allBrands.filter((brand) =>
+      [brand.label, brand.speciality, brand.category].some((value) =>
+        String(value || "").toLowerCase().includes(normalizedQuery)
+      )
+    );
+  }, [allBrands, normalizedQuery]);
+
+  const resetViews = () => {
+    setMenuView("menu");
+    setBrandView("categories");
+    setActiveCat(null);
+    setQuery("");
+  };
+
+  const handleClose = () => {
+    resetViews();
+    onClose();
+  };
+
+  const backToMenu = () => {
+    setMenuView("menu");
+    setBrandView("categories");
+    setActiveCat(null);
+    setQuery("");
+    window.setTimeout(() => brandsButtonRef.current?.focus(), 60);
+  };
+
+  const openBrands = () => {
+    setMenuView("brands");
+    setBrandView("categories");
+    setActiveCat(null);
+    setQuery("");
+  };
+
+  const openCategory = (category) => {
+    setActiveCat(category.name);
+    setBrandView("brands");
+    setQuery("");
+  };
+
+  const backToCategories = () => {
+    setBrandView("categories");
+    setActiveCat(null);
+  };
+
+  const handleSubnavBack = () => {
+    if (showingBrandList) backToCategories();
+    else backToMenu();
+  };
 
   useEffect(() => {
     if (isOpen) {
       previousFocusRef.current = document.activeElement;
       document.body.style.overflow = "hidden";
-      setTimeout(() => closeButtonRef.current?.focus(), 100);
+      window.setTimeout(() => closeButtonRef.current?.focus(), 100);
     } else {
       document.body.style.overflow = "";
       previousFocusRef.current?.focus();
@@ -26,28 +118,24 @@ export default function MobileMenu({ isOpen, onClose }) {
     };
   }, [isOpen]);
 
-  const handleClose = () => {
-    setBrandsOpen(false);
-    setOpenCat(null);
-    onClose();
-  };
-
   useEffect(() => {
     if (!isOpen) return;
     const handleEscape = (e) => {
-      if (e.key === "Escape") handleClose();
+      if (e.key !== "Escape") return;
+      if (menuView === "brands") backToMenu();
+      else handleClose();
     };
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, onClose]);
+  }, [isOpen, menuView, onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
     const handleTab = (e) => {
       if (e.key !== "Tab") return;
       const focusable = document.querySelectorAll(
-        ".mobile-menu-overlay a, .mobile-menu-overlay button"
+        ".mobile-menu-overlay a, .mobile-menu-overlay button, .mobile-menu-overlay input"
       );
       if (focusable.length === 0) return;
       const first = focusable[0];
@@ -64,6 +152,17 @@ export default function MobileMenu({ isOpen, onClose }) {
     return () => document.removeEventListener("keydown", handleTab);
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen || menuView !== "brands") return;
+    const id = window.setTimeout(() => subnavBackRef.current?.focus(), 80);
+    return () => window.clearTimeout(id);
+  }, [isOpen, menuView, brandView, activeCat]);
+
+  useEffect(() => {
+    if (menuView !== "brands") return;
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [menuView, brandView, activeCat, query]);
+
   return (
     <div
       className={`mobile-menu-overlay ${isOpen ? "open" : ""}`}
@@ -73,8 +172,9 @@ export default function MobileMenu({ isOpen, onClose }) {
     >
       <button
         ref={closeButtonRef}
+        type="button"
         onClick={handleClose}
-        className="absolute top-4 right-4 p-3 text-white/60 hover:text-white transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center z-10"
+        className="mobile-menu-close absolute right-4 z-20 p-3 text-white/60 hover:text-white transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
         aria-label="Close menu"
       >
         <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -82,95 +182,215 @@ export default function MobileMenu({ isOpen, onClose }) {
         </svg>
       </button>
 
-      <div className="menu-scroll w-full h-full flex flex-col overflow-y-auto px-6 py-20">
-        <nav className="my-auto w-full flex flex-col items-center gap-4">
-          {mobileNav.slice(0, 1).map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              onClick={handleClose}
-              className="text-white text-[13px] tracking-[0.22em] font-medium uppercase hover:text-terracotta transition-colors min-h-[44px] flex items-center"
+      {menuView === "menu" ? (
+        <div className="mobile-menu-main menu-scroll w-full h-full flex flex-col overflow-y-auto overscroll-contain px-6">
+          <nav className="my-auto w-full flex flex-col items-center gap-4">
+            {mobileNav.slice(0, 1).map((link) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                onClick={handleClose}
+                className="text-white text-[13px] tracking-[0.22em] font-medium uppercase hover:text-terracotta transition-colors min-h-[44px] flex items-center"
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            <button
+              ref={brandsButtonRef}
+              type="button"
+              onClick={openBrands}
+              className="text-white text-[13px] tracking-[0.22em] font-medium uppercase hover:text-terracotta transition-colors min-h-[44px] flex items-center justify-center"
             >
-              {link.label}
-            </Link>
-          ))}
+              <span className="relative flex items-center">
+                BRANDS
+                <Chevron className="absolute left-full top-1/2 -translate-y-1/2 ml-1.5 w-3 h-3 text-white/60" />
+              </span>
+            </button>
 
-          <button
-            onClick={() => setBrandsOpen((o) => !o)}
-            aria-expanded={brandsOpen}
-            className="text-white text-[13px] tracking-[0.22em] font-medium uppercase hover:text-terracotta transition-colors min-h-[44px] flex items-center justify-center"
-          >
-            <span className="relative flex items-center">
-              BRANDS
-              <svg className={`absolute left-full top-1/2 -translate-y-1/2 ml-1.5 w-3 h-3 transition-transform duration-200 ${brandsOpen ? "rotate-180" : ""}`} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <path d="M3 4.5L6 7.5L9 4.5" />
-              </svg>
-            </span>
-          </button>
+            {mobileNav.slice(2).map((link) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                onClick={handleClose}
+                className="text-white text-[13px] tracking-[0.22em] font-medium uppercase hover:text-terracotta transition-colors min-h-[44px] flex items-center"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      ) : (
+        <div
+          id="mobile-brands-view"
+          className="mobile-menu-subview w-full h-full flex flex-col px-6"
+        >
+          <div className="shrink-0 w-full max-w-[420px] mx-auto">
+            <div className="flex items-center justify-between">
+              <button
+                ref={subnavBackRef}
+                type="button"
+                onClick={handleSubnavBack}
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center text-white/60 hover:text-white transition-colors"
+                aria-label={showingBrandList ? "Back to categories" : "Back to menu"}
+              >
+                <Chevron direction="left" className="h-4 w-4" />
+              </button>
+              <span className="max-w-[240px] truncate text-center text-[12px] tracking-[0.25em] uppercase text-white/70">
+                {showingBrandList ? activeCategory.name : "BRANDS"}
+              </span>
+              <span className="h-11 w-11" aria-hidden="true" />
+            </div>
 
-          {brandsOpen && (
-            <div className="w-full max-w-[420px] mx-auto border-t border-white/10 pt-4 flex flex-col">
-              {brandCategories.map((cat) => (
-                <div key={cat.name} className="border-b border-white/5 last:border-b-0">
+            {!showingBrandList && (
+              <div className="relative mt-2">
+                <svg
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <circle cx="8.5" cy="8.5" r="5.5" />
+                  <path d="M12.5 12.5L16 16" />
+                </svg>
+                <label htmlFor="mobile-brand-search" className="sr-only">
+                  Search brands
+                </label>
+                <input
+                  id="mobile-brand-search"
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search brands"
+                  autoComplete="off"
+                  spellCheck="false"
+                  className="min-h-[44px] w-full border-b border-white/15 bg-transparent py-2 pl-7 pr-12 text-left text-[12px] tracking-[0.12em] text-white placeholder:tracking-[0.12em] placeholder:text-white/30 focus:border-terracotta focus:outline-none"
+                />
+                {query && (
                   <button
-                    onClick={() => setOpenCat((c) => (c === cat.name ? null : cat.name))}
-                    aria-expanded={openCat === cat.name}
-                    className={`w-full flex items-center justify-center py-3 text-[12px] tracking-[0.25em] uppercase transition-colors min-h-[44px] ${
-                      openCat === cat.name ? "text-terracotta font-bold" : "text-white/70 hover:text-white font-normal"
-                    }`}
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-white/40 transition-colors hover:text-white"
                   >
-                    <span className="relative flex items-center">
-                      {cat.name}
-                      <svg className={`absolute left-full top-1/2 -translate-y-1/2 ml-1.5 w-3 h-3 transition-transform duration-200 ${openCat === cat.name ? "rotate-180" : ""}`} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">
-                        <path d="M3 4.5L6 7.5L9 4.5" />
-                      </svg>
-                    </span>
+                    <svg
+                      aria-hidden="true"
+                      className="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    >
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
                   </button>
-                  {openCat === cat.name && (
-                    <div className="pb-2 flex flex-col">
-                      {cat.brands.map((b) => (
-                        <Link
-                          key={b.href}
-                          href={b.href}
-                          onClick={handleClose}
-                          className="flex items-center justify-center gap-3 py-3 min-h-[44px] text-white/80 hover:text-white transition-colors text-center"
-                        >
-                          <span className="min-w-0">
-                            <span className="block text-[12px] font-bold tracking-[0.2em] uppercase">{b.label}</span>
-                            <span className="block text-[11px] font-normal italic text-white/50">{b.speciality}</span>
+                )}
+                <p className="sr-only" aria-live="polite">
+                  {normalizedQuery ? `${results.length} brands found` : ""}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div
+            ref={scrollRef}
+            className="menu-scroll mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain w-full"
+          >
+            <div className="mx-auto w-full max-w-[420px] pb-4">
+              {showingBrandList ? (
+                <div className="border-t border-white/10">
+                  {activeCategory.brands.map((brand) => (
+                    <Link
+                      key={brand.href}
+                      href={brand.href}
+                      onClick={handleClose}
+                      className="group flex min-h-[52px] items-center justify-between gap-4 border-b border-white/5 py-3.5 text-left"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-[12px] font-bold uppercase tracking-[0.2em] text-white">
+                          {brand.label}
+                        </span>
+                        {brand.speciality && (
+                          <span className="mt-0.5 block text-[11px] italic text-white/45">
+                            {brand.speciality}
                           </span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+                        )}
+                      </span>
+                      <Chevron className="h-3 w-3 shrink-0 text-white/25 transition-colors group-hover:text-white/60" />
+                    </Link>
+                  ))}
                 </div>
-              ))}
+              ) : normalizedQuery ? (
+                results.length ? (
+                  <div className="border-t border-white/10">
+                    {results.map((brand) => (
+                      <Link
+                        key={`${brand.category}-${brand.href}`}
+                        href={brand.href}
+                        onClick={handleClose}
+                        className="group flex min-h-[52px] items-center justify-between gap-4 border-b border-white/5 py-3.5 text-left"
+                      >
+                        <span className="min-w-0">
+                          <span className="block text-[12px] font-bold uppercase tracking-[0.2em] text-white">
+                            {brand.label}
+                          </span>
+                          <span className="mt-0.5 block text-[11px] italic text-white/45">
+                            {brand.speciality}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-white/35">
+                          {brand.category}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="py-10 text-center text-[12px] uppercase tracking-[0.2em] text-white/50">
+                    No brands found
+                  </p>
+                )
+              ) : brandCategories.length ? (
+                <div className="border-t border-white/10">
+                  {brandCategories.map((cat) => (
+                    <button
+                      key={cat.name}
+                      type="button"
+                      onClick={() => openCategory(cat)}
+                      className="group flex min-h-[52px] w-full items-center justify-between gap-4 border-b border-white/5 py-3.5 text-left"
+                    >
+                      <span className="min-w-0 text-[12px] uppercase tracking-[0.2em] text-white/80 transition-colors group-hover:text-white">
+                        {cat.name}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-3 text-white/35">
+                        <span className="text-[10px] tracking-[0.12em]">{cat.brands.length}</span>
+                        <Chevron className="h-3 w-3" />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="py-10 text-center text-[12px] uppercase tracking-[0.2em] text-white/50">
+                  No brands yet
+                </p>
+              )}
+
               {seeAllLabel && (
                 <Link
                   href="/brands"
                   onClick={handleClose}
-                  className="mt-2 py-3 text-center text-[12px] tracking-[0.25em] uppercase text-white/70 hover:text-terracotta transition-colors min-h-[44px] flex items-center justify-center"
+                  className="mt-5 flex min-h-[44px] items-center justify-center text-center text-[11px] uppercase tracking-[0.25em] text-white/55 transition-colors hover:text-terracotta"
                 >
                   {seeAllLabel}
                 </Link>
               )}
             </div>
-          )}
+          </div>
+        </div>
+      )}
 
-          {mobileNav.slice(2).map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              onClick={handleClose}
-              className="text-white text-[13px] tracking-[0.22em] font-medium uppercase hover:text-terracotta transition-colors min-h-[44px] flex items-center"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
-
-      <p className="absolute bottom-8 left-0 right-0 text-center text-white/30 text-[10px] tracking-[0.3em] uppercase pb-[env(safe-area-inset-bottom)]">
+      <p className="mobile-menu-footer absolute left-0 right-0 text-center text-[10px] uppercase tracking-[0.3em] text-white/30">
         SAMSARA GROUP – NUSANTARA ARCHIPELAGO
       </p>
     </div>

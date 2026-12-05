@@ -5,6 +5,7 @@ import { isSafeSlug } from "@/lib/site";
 
 const DEFAULT_SEE_ALL = "See All Brands →";
 const DEFAULT_EMPTY = "Hover a brand";
+const MORE_BRANDS_LABEL = "More Brands";
 
 type NavWorld = {
   _id: string;
@@ -265,17 +266,22 @@ export async function getBrandNav(): Promise<BrandNav> {
 
   /*
    * A public brand that has not been placed in the BRANDS Dropdown still needs a
-   * way into the header. Append it as its own row; once an editor adds it to a
-   * curated row, the automatic row disappears on the next revalidation.
+   * way into the header. Group every unplaced brand into one "More Brands" row
+   * instead of creating one category per brand, which would make the mobile
+   * accordion grow without bound. Once an editor adds a brand to a curated row,
+   * it disappears from "More Brands" on the next revalidation.
    */
   let rows = configured;
   if (configured.length) {
     const referenced = new Set(
       configured.flatMap((row) => row.brands.map((brand) => brand.slug))
     );
+    const unplaced = publicWorlds.filter((world) => !referenced.has(slugOf(world)));
     rows = [
       ...configured,
-      ...deriveRows(publicWorlds.filter((world) => !referenced.has(slugOf(world)))),
+      ...(unplaced.length
+        ? [{ name: MORE_BRANDS_LABEL, brands: unplaced.map(toBrand) }]
+        : []),
     ];
   } else {
     rows = deriveRows(publicWorlds);
