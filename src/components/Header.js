@@ -38,6 +38,9 @@ function SearchIcon({ className = "" }) {
   );
 }
 
+const hoverUnderline =
+  "inline-block bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[position:0_100%] bg-no-repeat transition-[background-size] duration-300 ease-out group-hover:bg-[length:100%_1px] group-focus-visible:bg-[length:100%_1px]";
+
 export default function Header() {
   const { categories: brandCategories, seeAllLabel, emptyLabel } = useBrandNav();
   const [scrolled, setScrolled] = useState(false);
@@ -231,7 +234,7 @@ export default function Header() {
 
             {brandsOpen && (
               <div
-                className="fixed top-16 left-1/2 -translate-x-1/2 pt-2 z-[100] max-w-[calc(100vw-2rem)] lg:top-20"
+                className="fixed top-16 left-1/2 -translate-x-1/2 pt-2 z-[100] max-w-[calc(100vw-2rem)] lg:top-[4.5rem]"
                 onMouseEnter={cancelClose}
                 onMouseLeave={scheduleClose}
               >
@@ -331,9 +334,9 @@ export default function Header() {
                             type="button"
                             onMouseEnter={() => selectCategory(cat)}
                             onFocus={() => selectCategory(cat)}
-                            className="relative block w-full cursor-pointer px-5 py-3 text-left font-label text-label-sm font-normal uppercase tracking-[0.14em] text-on-surface-variant transition-colors hover:text-on-surface focus-visible:text-on-surface"
+                            className="group relative block w-full cursor-pointer px-5 py-3 text-left font-label text-label-sm font-normal uppercase tracking-[0.14em] text-on-surface-variant transition-colors hover:text-on-surface focus-visible:text-on-surface"
                           >
-                            {cat.name}
+                            <span className={hoverUnderline}>{cat.name}</span>
                             {i < brandCategories.length - 1 && (
                               <span
                                 aria-hidden="true"
@@ -368,11 +371,12 @@ export default function Header() {
                                 onFocus={() =>
                                   setBrandPreview({href: brand.href, speciality: brand.speciality})
                                 }
-                                className="group relative flex items-center gap-4 px-5 py-3 transition-colors"
+                                className="group relative flex items-center justify-between gap-4 px-5 py-3 transition-colors"
                               >
-                                <span className="min-w-0 block truncate font-label text-label-sm font-bold tracking-[0.14em] uppercase text-on-surface transition-colors group-hover:underline group-hover:underline-offset-4 group-focus-visible:underline group-focus-visible:underline-offset-4">
+                                <span className={`min-w-0 truncate font-label text-label-sm font-bold tracking-[0.14em] uppercase text-on-surface transition-colors ${hoverUnderline}`}>
                                   {brand.label}
                                 </span>
+                                <ArrowRight className="h-3 w-3 shrink-0 text-on-surface-variant/40 transition-transform group-hover:translate-x-0.5" />
                                 <span
                                   aria-hidden="true"
                                   className="pointer-events-none absolute bottom-0 left-5 right-5 h-px bg-outline-variant/50"
