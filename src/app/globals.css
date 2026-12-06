@@ -100,9 +100,6 @@
   padding-top: max(4rem, calc(env(safe-area-inset-top) + 3.5rem));
   padding-bottom: max(6rem, calc(env(safe-area-inset-bottom) + 4rem));
 }
-.mobile-menu-footer {
-  bottom: max(2rem, calc(env(safe-area-inset-bottom) + 1rem));
-}
 .mobile-menu-overlay input[type="search"]::-webkit-search-cancel-button,
 .mobile-menu-overlay input[type="search"]::-webkit-search-decoration,
 .desktop-brand-search::-webkit-search-cancel-button,
@@ -319,3 +316,17 @@
   -webkit-user-drag: none;
 }
 
+
+/* Brands navigation focus ring */
+#desktop-brands-panel :is(a, button):focus-visible,
+.mobile-menu-overlay :is(a, button):focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+#desktop-brands-panel [role="search"]:focus-within {
+  border-color: var(--color-terracotta);
+}
+#desktop-brand-search:focus-visible,
+.mobile-menu-overlay input:focus-visible {
+  outline: none;
+}

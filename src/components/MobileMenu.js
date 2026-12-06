@@ -246,7 +246,7 @@ export default function MobileMenu({ isOpen, onClose }) {
               <div className="relative mt-2">
                 <svg
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30"
+                  className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45"
                   viewBox="0 0 20 20"
                   fill="none"
                   stroke="currentColor"
@@ -266,7 +266,7 @@ export default function MobileMenu({ isOpen, onClose }) {
                   placeholder="Search brands"
                   autoComplete="off"
                   spellCheck="false"
-                  className="min-h-[44px] w-full border-b border-white/15 bg-transparent py-2 pl-7 pr-12 text-left text-[12px] tracking-[0.12em] text-white placeholder:tracking-[0.12em] placeholder:text-white/30 focus:border-terracotta focus:outline-none"
+                  className="min-h-[44px] w-full border-b border-white/15 bg-transparent py-2 pl-7 pr-12 text-left text-[12px] tracking-[0.12em] text-white placeholder:tracking-[0.12em] placeholder:text-white/60 focus:border-terracotta focus:outline-none"
                 />
                 {query && (
                   <button
@@ -288,7 +288,9 @@ export default function MobileMenu({ isOpen, onClose }) {
                   </button>
                 )}
                 <p className="sr-only" aria-live="polite">
-                  {normalizedQuery ? `${results.length} brands found` : ""}
+                  {normalizedQuery
+                    ? `${results.length} ${results.length === 1 ? "brand" : "brands"} found`
+                    : ""}
                 </p>
               </div>
             )}
@@ -313,7 +315,7 @@ export default function MobileMenu({ isOpen, onClose }) {
                           {brand.label}
                         </span>
                         {brand.speciality && (
-                          <span className="mt-0.5 block text-[11px] italic text-white/45">
+                          <span className="mt-0.5 block text-[11px] italic text-white/55">
                             {brand.speciality}
                           </span>
                         )}
@@ -336,11 +338,11 @@ export default function MobileMenu({ isOpen, onClose }) {
                           <span className="block text-[12px] font-bold uppercase tracking-[0.2em] text-white">
                             {brand.label}
                           </span>
-                          <span className="mt-0.5 block text-[11px] italic text-white/45">
+                          <span className="mt-0.5 block text-[11px] italic text-white/55">
                             {brand.speciality}
                           </span>
                         </span>
-                        <span className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-white/35">
+                        <span className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-white/55">
                           {brand.category}
                         </span>
                       </Link>
@@ -363,9 +365,13 @@ export default function MobileMenu({ isOpen, onClose }) {
                       <span className="min-w-0 text-[12px] uppercase tracking-[0.2em] text-white/80 transition-colors group-hover:text-white">
                         {cat.name}
                       </span>
-                      <span className="flex shrink-0 items-center gap-3 text-white/35">
-                        <span className="text-[10px] tracking-[0.12em]">{cat.brands.length}</span>
-                        <Chevron className="h-3 w-3" />
+                      <span className="flex shrink-0 items-center gap-3">
+                        {cat.brands.length > 1 && (
+                          <span className="text-[10px] tracking-[0.12em] text-white/55">
+                            {cat.brands.length}
+                          </span>
+                        )}
+                        <Chevron className="h-3 w-3 text-white/35" />
                       </span>
                     </button>
                   ))}
@@ -389,10 +395,6 @@ export default function MobileMenu({ isOpen, onClose }) {
           </div>
         </div>
       )}
-
-      <p className="mobile-menu-footer absolute left-0 right-0 text-center text-[10px] uppercase tracking-[0.3em] text-white/30">
-        SAMSARA GROUP – NUSANTARA ARCHIPELAGO
-      </p>
     </div>
   );
 }

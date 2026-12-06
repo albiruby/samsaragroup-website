@@ -53,9 +53,6 @@ export default function Footer() {
         <p className="font-label text-label-sm text-on-surface-variant tracking-wide">
           &copy; {new Date().getFullYear()} SAMSARA GROUP. ALL RIGHTS RESERVED.
         </p>
-        <p className="font-label text-label-sm text-on-surface-variant tracking-[0.18em] uppercase">
-          NUSANTARA ARCHIPELAGO
-        </p>
       </div>
     </footer>
   );

@@ -143,16 +143,12 @@ export default function Header() {
   const openBrands = () => {
     cancelClose();
     setBrandsOpen(true);
-    setActiveCat((current) =>
-      brandCategories.some((category) => category.name === current)
-        ? current
-        : brandCategories[0]?.name ?? null
-    );
+    if (brandsOpen) return;
     const first = brandCategories[0];
-    const selected = brandCategories.find((category) => category.name === activeCat) ?? first;
-    const selectedBrand = selected?.brands?.[0];
+    setActiveCat(first?.name ?? null);
+    const firstBrand = first?.brands?.[0];
     setBrandPreview(
-      selectedBrand ? {href: selectedBrand.href, speciality: selectedBrand.speciality} : null
+      firstBrand ? {href: firstBrand.href, speciality: firstBrand.speciality} : null
     );
   };
 
@@ -224,7 +220,6 @@ export default function Header() {
               onClick={closeBrands}
               onFocus={handleBrandsFocus}
               onKeyDown={handleBrandsKeyDown}
-              aria-haspopup="true"
               aria-expanded={brandsOpen}
               aria-controls="desktop-brands-panel"
               className="nav-link font-label text-sm lg:text-lg tracking-[0.15em] transition-colors duration-200 text-white/70 hover:text-white cursor-pointer"
@@ -264,7 +259,7 @@ export default function Header() {
                       placeholder="Search brands"
                       autoComplete="off"
                       spellCheck="false"
-                      className="desktop-brand-search w-full bg-transparent py-1 pl-6 pr-10 font-body text-[11px] text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none"
+                      className="desktop-brand-search w-full bg-transparent py-1 pl-6 pr-10 font-body text-[12px] text-on-surface placeholder:text-on-surface-variant focus:outline-none"
                     />
                     {brandQuery && (
                       <button
@@ -286,12 +281,14 @@ export default function Header() {
                       </button>
                     )}
                     <p className="sr-only" aria-live="polite">
-                      {normalizedQuery ? `${searchResults.length} brands found` : ""}
+                      {normalizedQuery
+                        ? `${searchResults.length} ${searchResults.length === 1 ? "brand" : "brands"} found`
+                        : ""}
                     </p>
                   </div>
 
                   {!hasBrands ? (
-                    <p className="px-5 py-6 font-label text-label-sm uppercase tracking-[0.14em] text-on-surface-variant/70">
+                    <p className="px-5 py-6 font-label text-[12px] uppercase tracking-[0.14em] text-on-surface-variant/90">
                       {emptyLabel || "No brands yet"}
                     </p>
                   ) : normalizedQuery ? (
@@ -302,17 +299,17 @@ export default function Header() {
                             key={`${brand.category}-${brand.href}`}
                             href={brand.href}
                             onClick={closeBrands}
-                            className="group flex items-center justify-between gap-3 border-b border-outline-variant/50 px-3.5 py-2.5 last:border-b-0 transition-colors"
+                            className="group flex items-center justify-between gap-3 border-b border-outline-variant/50 px-3.5 py-2 last:border-b-0 transition-colors"
                           >
                             <span className="min-w-0">
-                              <span className="block truncate text-[9px] uppercase tracking-[0.12em] text-on-surface-variant/70">
+                              <span className="block truncate text-[10px] uppercase tracking-[0.12em] text-on-surface-variant/90">
                                 {brand.category}
                               </span>
                               <span className="mt-0.5 flex min-w-0 items-baseline gap-2">
-                                <span className="truncate font-label text-[11px] font-bold uppercase tracking-[0.12em] text-on-surface">
+                                <span className="truncate font-label text-[12px] font-bold uppercase tracking-[0.12em] text-on-surface">
                                   {brand.label}
                                 </span>
-                                <span className="truncate font-body text-[10px] italic text-on-surface-variant">
+                                <span className="truncate font-body text-[11px] italic text-on-surface-variant">
                                   {brand.speciality}
                                 </span>
                               </span>
@@ -321,7 +318,7 @@ export default function Header() {
                           </Link>
                         ))
                       ) : (
-                        <p className="px-5 py-8 text-center font-label text-label-sm uppercase tracking-[0.14em] text-on-surface-variant/70">
+                        <p className="px-5 py-8 text-center font-label text-[12px] uppercase tracking-[0.14em] text-on-surface-variant/90">
                           No brands found
                         </p>
                       )}
@@ -333,9 +330,11 @@ export default function Header() {
                           <button
                             key={cat.name}
                             type="button"
+                            aria-pressed={activeCat === cat.name}
+                            aria-controls="desktop-brand-list"
                             onMouseEnter={() => selectCategory(cat)}
                             onFocus={() => selectCategory(cat)}
-                            className="group relative block w-full cursor-pointer px-5 py-3 text-left font-label text-label-sm font-normal uppercase tracking-[0.14em] text-on-surface-variant transition-colors hover:text-on-surface focus-visible:text-on-surface"
+                            className="group relative block w-full cursor-pointer px-5 py-3 text-left font-label text-[12px] font-normal uppercase tracking-[0.14em] text-on-surface-variant transition-colors hover:text-on-surface focus-visible:text-on-surface"
                           >
                             <span className={hoverUnderline}>{cat.name}</span>
                             {i < brandCategories.length - 1 && (
@@ -349,15 +348,25 @@ export default function Header() {
                       </div>
                       <div className="flex min-h-0 min-w-[340px] flex-1 flex-col">
                         <div className="relative flex shrink-0 items-center px-5 py-3">
-                          <span className="truncate font-body text-[11px] italic text-on-surface-variant/80">
+                          <span className="truncate font-body text-[12px] italic text-on-surface-variant/90">
                             {brandPreview?.speciality || activeBrands[0]?.speciality || ""}
                           </span>
                           <span
                             aria-hidden="true"
                             className="pointer-events-none absolute bottom-0 left-5 right-5 h-px bg-outline-variant"
                           />
+                          <p className="sr-only" aria-live="polite">
+                            {activeCat
+                              ? `${activeBrands.length} ${activeBrands.length === 1 ? "brand" : "brands"} in ${activeCat}`
+                              : ""}
+                          </p>
                         </div>
-                        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                        <div
+                          id="desktop-brand-list"
+                          role="group"
+                          aria-label={`${activeCat ?? "Brands"} brands`}
+                          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+                        >
                           {activeBrands.length ? (
                             activeBrands.map((brand) => (
                               <Link
@@ -374,7 +383,7 @@ export default function Header() {
                                 }
                                 className="group relative flex items-center justify-between gap-4 px-5 py-3 transition-colors"
                               >
-                                <span className={`min-w-0 truncate font-label text-label-sm font-bold tracking-[0.14em] uppercase text-on-surface transition-colors ${hoverUnderline}`}>
+                                <span className={`min-w-0 truncate font-label text-[12px] font-bold tracking-[0.14em] uppercase text-on-surface transition-colors ${hoverUnderline}`}>
                                   {brand.label}
                                 </span>
                                 <ArrowRight className="h-3 w-3 shrink-0 text-on-surface-variant/40 transition-transform group-hover:translate-x-0.5" />
@@ -385,7 +394,7 @@ export default function Header() {
                               </Link>
                             ))
                           ) : emptyLabel ? (
-                            <p className="px-5 py-4 font-label text-label-sm tracking-[0.14em] uppercase text-on-surface-variant/70">
+                            <p className="px-5 py-4 font-label text-[12px] tracking-[0.14em] uppercase text-on-surface-variant/90">
                               {emptyLabel}
                             </p>
                           ) : null}
@@ -399,7 +408,7 @@ export default function Header() {
                       <Link
                         href="/brands"
                         onClick={closeBrands}
-                        className="block px-4 py-2 font-label text-[10px] tracking-[0.14em] uppercase text-on-surface hover:text-terracotta transition-colors"
+                        className="block px-4 py-2 font-label text-[11px] tracking-[0.14em] uppercase text-on-surface hover:text-terracotta transition-colors"
                       >
                         {seeAllLabel}
                       </Link>
