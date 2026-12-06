@@ -242,12 +242,13 @@ export default function Header() {
                   id="desktop-brands-panel"
                   role="region"
                   aria-label="Brands menu"
-                  className="relative flex max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-2xl border border-white/60 bg-surface/85 shadow-2xl backdrop-blur-xl backdrop-saturate-150"
+                  className="relative flex max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-[20px] border border-white/70 backdrop-blur-xl backdrop-saturate-150"
                   style={{
                     width: panelWidth,
-                    backgroundColor: "color-mix(in srgb, var(--color-surface) 86%, transparent)",
+                    backgroundImage:
+                      "linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 24%), linear-gradient(135deg, rgba(250, 247, 239, 0.95) 0%, rgba(240, 234, 221, 0.92) 55%, rgba(224, 215, 199, 0.9) 100%)",
                     boxShadow:
-                      "0 24px 80px -30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55)",
+                      "0 0 0 1px rgba(70, 60, 45, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(150, 135, 110, 0.12), 0 30px 80px -30px rgba(30, 25, 18, 0.5)",
                   }}
                 >
                   <div className="relative shrink-0 border-b border-outline-variant px-3.5 py-2" role="search">
