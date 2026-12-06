@@ -44,6 +44,7 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [brandsOpen, setBrandsOpen] = useState(false);
   const [activeCat, setActiveCat] = useState(null);
+  const [brandPreview, setBrandPreview] = useState(null);
   const [brandQuery, setBrandQuery] = useState("");
   const brandsRef = useRef(null);
   const brandsLinkRef = useRef(null);
@@ -56,6 +57,7 @@ export default function Header() {
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setBrandsOpen(false);
+    setBrandPreview(null);
     setBrandQuery("");
   }
 
@@ -71,6 +73,7 @@ export default function Header() {
       if (e.key !== "Escape") return;
       suppressFocusOpenRef.current = true;
       setBrandsOpen(false);
+      setBrandPreview(null);
       setBrandQuery("");
       brandsLinkRef.current?.focus();
       window.setTimeout(() => {
@@ -80,6 +83,7 @@ export default function Header() {
     const handleClickOutside = (e) => {
       if (brandsRef.current && !brandsRef.current.contains(e.target)) {
         setBrandsOpen(false);
+        setBrandPreview(null);
         setBrandQuery("");
       }
     };
@@ -116,9 +120,6 @@ export default function Header() {
     );
   }, [allBrands, normalizedQuery]);
 
-  const brandsAreFlat =
-    brandCategories.length > 0 &&
-    brandCategories.every((cat) => (cat.brands?.length ?? 0) === 1);
   const hasBrands = brandCategories.length > 0;
 
   const cancelClose = () => {
@@ -144,12 +145,25 @@ export default function Header() {
         ? current
         : brandCategories[0]?.name ?? null
     );
+    const first = brandCategories[0];
+    const selected = brandCategories.find((category) => category.name === activeCat) ?? first;
+    const selectedBrand = selected?.brands?.[0];
+    setBrandPreview(
+      selectedBrand ? {href: selectedBrand.href, speciality: selectedBrand.speciality} : null
+    );
   };
 
   const closeBrands = () => {
     cancelClose();
     setBrandsOpen(false);
+    setBrandPreview(null);
     setBrandQuery("");
+  };
+
+  const selectCategory = (category) => {
+    setActiveCat(category.name);
+    const first = category.brands?.[0];
+    setBrandPreview(first ? {href: first.href, speciality: first.speciality} : null);
   };
 
   const handleBrandsBlur = (event) => {
@@ -171,9 +185,7 @@ export default function Header() {
     window.setTimeout(() => document.getElementById("desktop-brand-search")?.focus(), 0);
   };
 
-  const panelWidth = brandsAreFlat
-    ? "min(760px, calc(100vw - 2rem))"
-    : "min(680px, calc(100vw - 2rem))";
+  const panelWidth = "min(640px, calc(100vw - 2rem))";
 
   return (
     <header
@@ -227,13 +239,15 @@ export default function Header() {
                   id="desktop-brands-panel"
                   role="region"
                   aria-label="Brands menu"
-                  className="flex max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface shadow-lg"
+                  className="relative flex max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-2xl border border-white/60 bg-surface/85 shadow-2xl backdrop-blur-xl backdrop-saturate-150"
                   style={{
                     width: panelWidth,
-                    ...(brandsAreFlat ? { maxHeight: "min(70vh, 420px)" } : {}),
+                    backgroundColor: "color-mix(in srgb, var(--color-surface) 86%, transparent)",
+                    boxShadow:
+                      "0 24px 80px -30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55)",
                   }}
                 >
-                  <div className="relative shrink-0 border-b border-outline-variant px-3.5 py-2.5" role="search">
+                  <div className="relative shrink-0 border-b border-outline-variant px-3.5 py-2" role="search">
                     <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-on-surface-variant/60" />
                     <label htmlFor="desktop-brand-search" className="sr-only">
                       Search brands
@@ -308,54 +322,16 @@ export default function Header() {
                         </p>
                       )}
                     </div>
-                  ) : brandsAreFlat ? (
-                    <div className="grid min-h-0 flex-1 grid-cols-2 content-start overflow-y-auto overscroll-contain">
-                      {brandCategories.map((cat, index) => {
-                        const brand = cat.brands[0];
-                        const spansTwo =
-                          brandCategories.length % 2 === 1 &&
-                          index === brandCategories.length - 1;
-                        return (
-                          <Link
-                            key={`${cat.name}-${brand.href}`}
-                            href={brand.href}
-                            onClick={closeBrands}
-                            className={`group flex items-center justify-between gap-3 border-b border-outline-variant/50 px-3.5 py-2.5 odd:border-r last:border-r-0 transition-colors hover:bg-surface-container-low ${
-                              spansTwo ? "col-span-2" : ""
-                            }`}
-                          >
-                            <span className="min-w-0">
-                              <span className="block truncate text-[9px] uppercase tracking-[0.12em] text-on-surface-variant/70">
-                                {cat.name}
-                              </span>
-                              <span className="mt-0.5 flex min-w-0 items-baseline gap-2">
-                                <span className="truncate font-label text-[11px] font-bold uppercase tracking-[0.12em] text-on-surface">
-                                  {brand.label}
-                                </span>
-                                <span className="truncate font-body text-[10px] italic text-on-surface-variant">
-                                  {brand.speciality}
-                                </span>
-                              </span>
-                            </span>
-                            <ArrowRight className="h-3 w-3 shrink-0 text-on-surface-variant/50 transition-transform group-hover:translate-x-0.5" />
-                          </Link>
-                        );
-                      })}
-                    </div>
                   ) : (
                     <div className="flex min-h-0 flex-1">
-                      <div className="min-w-[240px] overflow-y-auto overscroll-contain border-r border-outline-variant p-2">
+                      <div className="min-w-[220px] overflow-y-auto overscroll-contain border-r border-outline-variant p-2">
                         {brandCategories.map((cat, i) => (
                           <button
                             key={cat.name}
                             type="button"
-                            onMouseEnter={() => setActiveCat(cat.name)}
-                            onFocus={() => setActiveCat(cat.name)}
-                            className={`relative block w-full text-left px-5 py-4 font-label text-label-sm tracking-[0.14em] uppercase transition-colors cursor-pointer ${
-                              activeCat === cat.name
-                                ? "bg-surface-container-low text-on-surface font-bold"
-                                : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low/50 font-normal"
-                            }`}
+                            onMouseEnter={() => selectCategory(cat)}
+                            onFocus={() => selectCategory(cat)}
+                            className="relative block w-full cursor-pointer px-5 py-3 text-left font-label text-label-sm font-normal uppercase tracking-[0.14em] text-on-surface-variant transition-colors hover:bg-surface-container-low/60 hover:text-on-surface focus-visible:bg-surface-container-low/60 focus-visible:text-on-surface"
                           >
                             {cat.name}
                             {i < brandCategories.length - 1 && (
@@ -367,13 +343,10 @@ export default function Header() {
                           </button>
                         ))}
                       </div>
-                      <div className="flex min-h-0 min-w-[360px] flex-1 flex-col">
-                        <div className="relative flex shrink-0 items-baseline gap-2 px-5 py-4">
-                          <span className="font-label text-label-sm tracking-[0.14em] uppercase text-on-surface">
-                            Brands
-                          </span>
-                          <span className="font-label text-label-sm tracking-[0.14em] text-on-surface-variant/70">
-                            ({activeBrands.length})
+                      <div className="flex min-h-0 min-w-[340px] flex-1 flex-col">
+                        <div className="relative flex shrink-0 items-center px-5 py-3">
+                          <span className="truncate font-body text-[11px] italic text-on-surface-variant/80">
+                            {brandPreview?.speciality || activeBrands[0]?.speciality || ""}
                           </span>
                           <span
                             aria-hidden="true"
@@ -382,27 +355,28 @@ export default function Header() {
                         </div>
                         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                           {activeBrands.length ? (
-                            activeBrands.map((brand, i) => (
+                            activeBrands.map((brand) => (
                               <Link
                                 key={brand.href}
                                 href={brand.href}
+                                title={`${brand.label} — ${brand.speciality}`}
+                                aria-label={`${brand.label}, ${brand.speciality}`}
                                 onClick={closeBrands}
-                                className="relative flex items-center gap-4 px-5 py-3 hover:bg-surface-container-low transition-colors"
+                                onMouseEnter={() =>
+                                  setBrandPreview({href: brand.href, speciality: brand.speciality})
+                                }
+                                onFocus={() =>
+                                  setBrandPreview({href: brand.href, speciality: brand.speciality})
+                                }
+                                className="relative flex items-center gap-4 px-5 py-3 transition-colors hover:bg-surface-container-low/60 focus-visible:bg-surface-container-low/60"
                               >
-                                <span className="min-w-0">
-                                  <span className="block font-label text-label-sm font-bold tracking-[0.14em] uppercase text-on-surface">
-                                    {brand.label}
-                                  </span>
-                                  <span className="block font-body text-body-sm font-normal italic text-on-surface-variant mt-1">
-                                    {brand.speciality}
-                                  </span>
+                                <span className="min-w-0 block truncate font-label text-label-sm font-bold tracking-[0.14em] uppercase text-on-surface">
+                                  {brand.label}
                                 </span>
-                                {i < activeBrands.length - 1 && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="pointer-events-none absolute bottom-0 left-5 right-5 h-px bg-outline-variant/50"
-                                  />
-                                )}
+                                <span
+                                  aria-hidden="true"
+                                  className="pointer-events-none absolute bottom-0 left-5 right-5 h-px bg-outline-variant/50"
+                                />
                               </Link>
                             ))
                           ) : emptyLabel ? (
@@ -420,7 +394,7 @@ export default function Header() {
                       <Link
                         href="/brands"
                         onClick={closeBrands}
-                        className="block px-4 py-2.5 font-label text-[10px] tracking-[0.14em] uppercase text-on-surface hover:text-terracotta transition-colors"
+                        className="block px-4 py-2 font-label text-[10px] tracking-[0.14em] uppercase text-on-surface hover:text-terracotta transition-colors"
                       >
                         {seeAllLabel}
                       </Link>
