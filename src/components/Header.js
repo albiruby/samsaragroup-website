@@ -298,7 +298,7 @@ export default function Header() {
                             key={`${brand.category}-${brand.href}`}
                             href={brand.href}
                             onClick={closeBrands}
-                            className="group flex items-center justify-between gap-3 border-b border-outline-variant/50 px-3.5 py-2.5 last:border-b-0 transition-colors hover:bg-surface-container-low"
+                            className="group flex items-center justify-between gap-3 border-b border-outline-variant/50 px-3.5 py-2.5 last:border-b-0 transition-colors"
                           >
                             <span className="min-w-0">
                               <span className="block truncate text-[9px] uppercase tracking-[0.12em] text-on-surface-variant/70">
@@ -331,7 +331,7 @@ export default function Header() {
                             type="button"
                             onMouseEnter={() => selectCategory(cat)}
                             onFocus={() => selectCategory(cat)}
-                            className="relative block w-full cursor-pointer px-5 py-3 text-left font-label text-label-sm font-normal uppercase tracking-[0.14em] text-on-surface-variant transition-colors hover:bg-surface-container-low/60 hover:text-on-surface focus-visible:bg-surface-container-low/60 focus-visible:text-on-surface"
+                            className="relative block w-full cursor-pointer px-5 py-3 text-left font-label text-label-sm font-normal uppercase tracking-[0.14em] text-on-surface-variant transition-colors hover:text-on-surface focus-visible:text-on-surface"
                           >
                             {cat.name}
                             {i < brandCategories.length - 1 && (
@@ -368,9 +368,9 @@ export default function Header() {
                                 onFocus={() =>
                                   setBrandPreview({href: brand.href, speciality: brand.speciality})
                                 }
-                                className="relative flex items-center gap-4 px-5 py-3 transition-colors hover:bg-surface-container-low/60 focus-visible:bg-surface-container-low/60"
+                                className="group relative flex items-center gap-4 px-5 py-3 transition-colors"
                               >
-                                <span className="min-w-0 block truncate font-label text-label-sm font-bold tracking-[0.14em] uppercase text-on-surface">
+                                <span className="min-w-0 block truncate font-label text-label-sm font-bold tracking-[0.14em] uppercase text-on-surface transition-colors group-hover:underline group-hover:underline-offset-4 group-focus-visible:underline group-focus-visible:underline-offset-4">
                                   {brand.label}
                                 </span>
                                 <span
