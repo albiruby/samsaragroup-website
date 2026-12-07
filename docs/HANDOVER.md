@@ -141,7 +141,7 @@ Jangan mengirim password lewat chat. Gunakan undangan akun, 2FA, dan password ma
 
 | Lokasi | Script | Fungsi |
 |---|---|---|
-| `website/scripts/` | `smoke.mjs` | 77 cek produksi / 78 preview |
+| `website/scripts/` | `smoke.mjs` | cek cepat produksi |
 | `website/scripts/` | `should-build.mjs` | Gate build Vercel |
 | `studio/scripts/` | `backup-dataset.ps1` | Backup lokal, simpan 14 |
 | `studio/scripts/` | `backup-and-upload.ps1` | Backup + upload Drive, simpan 7 |

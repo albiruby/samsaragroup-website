@@ -777,7 +777,7 @@ Di `website/scripts/`:
 
 | Script | Fungsi | Risiko |
 |---|---|---|
-| `smoke.mjs` | uji cepat 77 pemeriksaan produksi / 78 preview (dipakai `npm run smoke`; `SMOKE_PREVIEW=1` untuk staging) | baca saja |
+| `smoke.mjs` | uji cepat produksi (dipakai `npm run smoke`; `SMOKE_PREVIEW=1` untuk staging) | baca saja |
 | `should-build.mjs` | dipakai `ignoreCommand` Vercel: exit 0 = lewati build, exit 1 = build | baca git saja; dipanggil Vercel, bukan npm |
 | `backup-dataset.ps1` *(repo studio)* | ekspor dataset Sanity + simpan 14 arsip terbaru | menulis berkas lokal saja |
 | `backup-and-upload.ps1` *(repo studio)* | ekspor → unggah ke Google Drive → simpan 7 | menulis ke Drive; ukuran + MD5 diverifikasi bila tersedia |
@@ -886,9 +886,9 @@ Workflow: `website/.github/workflows/uptime.yml` (GitHub Actions).
 5. **Header preload gambar** (`Header.js`) hanya mencakup Samsara/Svarga/Acasa; Outpace/Grove tidak di-preload, dan daftarnya hardcoded (menduplikasi galeri CMS).
 6. **`TextClipReveal` tidak punya logika** — hanya `<div>` passthrough.
 7. ~~**Hero Samsara masih gambar lokal** (`public/ASSETS-SAMSARA/ambience/*.webp`, 12 berkas ≈ 3 MB) yang tidak bisa di-resize lewat Sanity (§9.4).~~ **Selesai 22/10** — `/samsara` kini membaca `world.gallery` seperti empat brand lain; 12 gambar lokal hanya fallback saat galeri CMS kosong.
-8. **CI sudah ada; unit test menyusul per kasus.** `ci.yml` menjalankan lint, `npm test`, audit produksi, dan build; `smoke.yml` harian; `uptime.yml` sitemap-driven. Saat ini satu suite regresi keamanan berjalan (`scripts/brand-visibility.test.mjs`, mengunci gate publikasi brand — audit F-01). **`npm run smoke`** tetap bisa manual (77 produksi / 78 preview). **Backup harian 09:00** via Task Scheduler + Drive (§14); `npm run audit:pii` dan staging smoke ditambahkan 26/11.
+8. **CI sudah ada; unit test menyusul per kasus.** `ci.yml` menjalankan lint, `npm test`, audit produksi, dan build; `smoke.yml` harian; `uptime.yml` sitemap-driven. Saat ini satu suite regresi keamanan berjalan (`scripts/brand-visibility.test.mjs`, mengunci gate publikasi brand — audit F-01). **`npm run smoke`** tetap bisa manual. **Backup harian 09:00** via Task Scheduler + Drive (§14); `npm run audit:pii` dan staging smoke ditambahkan 26/11.
 9. ~~**File sisa di root website:** `mobile-screenshot.js`, `visibility-audit.js`, `Samsara Group Docs.md`.~~ **Selesai 19/10** — ketiganya sudah tidak ada.
-10. ~~**Script `scripts/`** sebagian sudah tidak dipakai (kandidat pembersihan).~~ **Selesai 19/10; diperbarui 25/10** — folder `scripts/` website kini hanya berisi `smoke.mjs` + `should-build.mjs`; studio berisi `backup-dataset.ps1` + `backup-and-upload.ps1`. `sync-hardcode-to-cms.mjs` dihapus 25/10.
+10. ~~**Script `scripts/`** sebagian sudah tidak dipakai (kandidat pembersihan).~~ **Selesai 19/10; diperbarui 7/12** — `scripts/` website kini berisi pemeriksaan (`check-links`, `check-sanity-integrity`, `smoke`), migrasi satu kali (`migrate:*`, `cleanup:legacy`), dan test. Tidak ada lagi skrip yang menulis ke CMS tanpa diminta. `sync-hardcode-to-cms.mjs` dihapus 25/10.
 11. **`.env.example` masih menyimpan karakter rusak** (mojibake) di baris komentar; nilainya sendiri sudah benar.
 12. ~~**`.git` website ±1,7 GB** sedangkan file ter-track hanya 225.~~ **Selesai 19/10:** riwayat ditulis ulang untuk membuang 183 `.jpg` + 1 `.pdf` yang sudah tidak dilacak → **1.695 MB menjadi 59 MB**, dan isi berkasnya identik (diverifikasi dengan `diff` terhadap commit lama di GitHub sebelum force-push). Temuan yang membuatnya jelas: dari 1.640 MB blob besar di riwayat, **nol** yang masih dipakai website — semuanya berkas yang sudah dihapus.
 

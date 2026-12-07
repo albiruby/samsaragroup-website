@@ -285,7 +285,7 @@ Di repo website (`scripts/`):
 | Script | Fungsi | Risiko |
 |---|---|---|
 | `should-build.mjs` | gate Vercel: exit 0 = skip build, exit 1 = build | baca git; dipanggil Vercel, bukan npm |
-| `smoke.mjs` | uji cepat 77 produksi / 78 preview; manual + harian CI | baca saja |
+| `smoke.mjs` | uji cepat produksi; manual + harian CI | baca saja |
 | `backup-and-upload.ps1` *(repo studio)* | ekspor dataset → simpan 14 lokal → unggah ke Google Drive → simpan 7 | menulis ke Drive, ukuran + MD5 diverifikasi bila tersedia |
 
 > Lima skrip lain yang dulu tercatat di sini (`sync-cms-to-site.mjs`, `seed-careers.mjs`, `audit-schema.mjs`, `sync-sections-extract.mjs`, `security-scan.mjs`) **sudah dihapus** di commit `2035c86`. `sync-hardcode-to-cms.mjs` **dihapus 25/10**.
@@ -369,7 +369,7 @@ File `.env.local` di repo website (tidak ter-commit):
 4. ~~**Field mati**: `world.categories` masih ada di schema.~~ **Sudah dihapus 19/10.** Refactor **26/11** menghapus `sections`, `theme`, dan `heroIntro`; `menuPanels` dipindah ke top-level dan sekarang dirender. Sisa datanya (`categories`, `sections`, `menuPanels[].layout`) dibersihkan dari production 7 Desember 2026, jadi tidak ada lagi field brand yang tampil di Studio tetapi tidak dipakai halaman.
 5. **Header preload gambar** (`Header.js`) hanya mencakup Samsara/Svarga/Acasa; Outpace/Grove tidak di-preload. Daftar gambarnya hardcoded dan menduplikasi galeri CMS.
 6. ~~**Watcher dev** (`instrumentation.js`) bisa menulis ke production saat `next dev` boot.~~ **22/10 watcher-nya dihapus; 25/10 `sync-hardcode-to-cms.mjs` dihapus.** Tidak ada lagi jalur kode → CMS. (lihat §11).
-7. ~~**Belum ada test otomatis yang berjalan di CI.**~~ **Selesai 24/10** — `ci.yml` menjalankan lint, audit produksi, dan build; `smoke.yml` harian; `uptime.yml` membaca sitemap. **`npm run smoke`** tetap bisa manual (77 produksi / 78 preview). Backup **tidak lagi terjadwal** — dijalankan atas permintaan.
+7. ~~**Belum ada test otomatis yang berjalan di CI.**~~ **Selesai 24/10** — `ci.yml` menjalankan lint, audit produksi, dan build; `smoke.yml` harian; `uptime.yml` membaca sitemap. **`npm run smoke`** tetap bisa manual. Backup **tidak lagi terjadwal** — dijalankan atas permintaan.
 8. **Dataset `staging` publik.** Jangan unggah dokumen pribadi/draft sensitif ke sana; siapa pun yang tahu project + dataset bisa membacanya.
 9. **Rollback:** runbook ada di `docs/ROLLBACK.md` (24/10) dan sudah diuji 14/11/2026. Ulangi setelah perubahan besar.
 
