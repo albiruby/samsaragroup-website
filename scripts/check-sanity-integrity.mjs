@@ -53,6 +53,38 @@ for (const world of worlds) {
   }
 }
 
+/*
+ * Data legacy yang sudah dihapus dari schema tidak boleh muncul lagi. API writes
+ * bypass Studio validation, so this is the guard that keeps the Studio clean.
+ */
+const legacy = await client.fetch(
+  `*[_type == "world" && (
+    defined(categories) || defined(sections) ||
+    count(menuPanels[defined(layout)]) > 0
+  )]{
+    _id, name,
+    "hasCategories": defined(categories),
+    "hasSections": defined(sections),
+    "layoutPanels": count(menuPanels[defined(layout)])
+  }`
+);
+for (const world of legacy) {
+  const fields = [
+    world.hasCategories ? "categories" : null,
+    world.hasSections ? "sections" : null,
+    world.layoutPanels ? `menuPanels[].layout (${world.layoutPanels})` : null,
+  ].filter(Boolean);
+  errors.push(`${world._id}: field legacy masih ada — ${fields.join(", ")}`);
+}
+
+/* `career.brand` must be a reference; a plain string would silently lose the label. */
+const careers = await client.fetch(
+  `*[_type == "career" && defined(brand) && !defined(brand->_id)]{ _id, title }`
+);
+for (const career of careers) {
+  errors.push(`${career._id}: career.brand bukan reference ke world (${career.title || "tanpa judul"})`);
+}
+
 if (errors.length) {
   console.error(`Sanity integrity failed for ${dataset}:`);
   for (const error of errors) console.error(`- ${error}`);

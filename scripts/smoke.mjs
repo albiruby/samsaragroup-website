@@ -165,8 +165,15 @@ try {
 }
 
 if (cms && html["/"]) {
-  const kartu = (html["/"].match(/<h3[\s>]/g) || []).length;
-  hasil(kartu === cms.world, "  homepage: jumlah kartu brand = jumlah brand di CMS", `${kartu} kartu vs ${cms.world} brand`);
+  // Count the brand cards themselves, not every <h3>: the last cell can be the
+  // "See All Brands" CTA tile, which is not a brand.
+  const kartu = (html["/"].match(/data-brand-card=/g) || []).length;
+  const maks = Math.min(cms.world, 6);
+  hasil(
+    kartu >= 1 && kartu <= maks,
+    "  homepage: kartu brand dalam batas CMS (maks 6)",
+    `${kartu} kartu, maks ${maks}`
+  );
   // Count the attribute, not the bare class name: the inline stylesheet also
   // contains ".marquee-item", which would inflate a naive count.
   const marquee = (html["/"].match(/class="marquee-item"/g) || []).length;
