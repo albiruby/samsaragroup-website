@@ -26,6 +26,7 @@
     "check:sanity": "node scripts/check-sanity-integrity.mjs",
     "audit:pii": "node scripts/audit-sanity-pii.mjs",
     "migrate:worlds": "node scripts/migrate-world-sections.mjs",
+    "migrate:flatten": "node scripts/migrate-flatten-outlets.mjs",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {

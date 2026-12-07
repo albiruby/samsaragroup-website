@@ -34,6 +34,8 @@ export const BRAND_PAGES = {
       "/ASSETS-SAMSARA/ambience/DSC08926.webp",
     ],
     coords: { lat: -6.5938597, lng: 106.8035144 },
+    city: "Bogor",
+    locationLabel: "Bogor",
     address: "Jl. Jalak Harupat No.19, Babakan, Bogor Tengah, Kota Bogor, Jawa Barat 16129",
     whatsapp: "+62 852-8127-1988",
     actions: [
@@ -69,6 +71,8 @@ export const BRAND_PAGES = {
       "/ASSETS-SVARGA/ADR (3 of 4).webp",
     ],
     coords: { lat: -6.85, lng: 106.9333 },
+    city: "Sukabumi",
+    locationLabel: "Sukabumi",
     address: "Jl. Raya Nagrak, Cisarua, Sukabumi, Jawa Barat",
     whatsapp: "0813-2148-132",
     actions: [
@@ -108,6 +112,8 @@ export const BRAND_PAGES = {
       "/ASSETS-ACASA/ADR-06480.webp",
     ],
     coords: { lat: -6.6167, lng: 106.85 },
+    city: "Bogor",
+    locationLabel: "Ciawi",
     address: "Jl. Raya Pertanian, Bendungan, Kec. Ciawi, Kab. Bogor, Jawa Barat 16720",
     whatsapp: "0811-8888-7828",
     actions: [

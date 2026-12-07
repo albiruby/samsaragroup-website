@@ -144,14 +144,11 @@ const WORLD_PROJECTION = `{
   menuStyle,
   "menuPanels": menuPanels[]{ _key, tabLabel, alt, "src": image.asset->url },
   mapHeading,
+  city,
+  locationLabel,
   mapLat,
   mapLng,
   mapZoom,
-  "outlets": outlets[]{
-    _key, label, city, address, whatsappDisplay, whatsappNumber,
-    "hours": hours[]{ _key, label, value },
-    mapLat, mapLng, mapZoom, active
-  },
   seoTitle,
   seoDescription,
   socialImage,
@@ -333,23 +330,17 @@ export async function getAboutPage(): Promise<AboutPageDoc | null> {
 }
 
 /**
- * Every public brand with its outlets. The contact page flattens this into one
- * card per outlet; the brand page uses the same array for FIND US. Top-level
- * address/WhatsApp/map fields are projected only so an unmigrated brand can still
- * render one location.
+ * Every public brand with its single location. One document is one card on the
+ * contact page and one FIND US block on its brand page.
  */
 export async function getContactWorlds() {
   try {
     return await client.fetch(
       `*[_type == "world" && status == "active" && featured != false] | order(order asc, name asc) {
         _id, name, "slug": slug.current, order,
+        city, locationLabel,
         address, whatsapp, mapLat, mapLng, mapZoom,
-        "hours": hours[]{ _key, label, value },
-        "outlets": outlets[]{
-          _key, label, city, address, whatsappDisplay, whatsappNumber,
-          "hours": hours[]{ _key, label, value },
-          mapLat, mapLng, mapZoom, active
-        }
+        "hours": hours[]{ _key, label, value }
       }`,
       {},
       revalidate

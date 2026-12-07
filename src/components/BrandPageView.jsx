@@ -10,7 +10,7 @@ import BrandActions from "@/components/BrandActions";
 import BrandHours from "@/components/BrandHours";
 import { ogImageUrl, sizedUrl } from "@/sanity/lib/image";
 import { jsonLdHtml } from "@/lib/jsonld";
-import { mapsHref, outletsForWorld, waHref } from "@/lib/outlets";
+import { locationForWorld, mapsHref, waHref } from "@/lib/locations";
 import { siteUrl } from "@/lib/site";
 
 /**
@@ -79,7 +79,7 @@ const LOCAL_BUSINESS_TYPES = {
   acasa: "Resort",
 };
 
-function localBusinessSchema({ world, config, name, outlets }) {
+function localBusinessSchema({ world, config, name, location }) {
   const slug = config?.slug || world?.slug?.current;
   const configured = world?.localBusinessType;
   const type =
@@ -88,10 +88,7 @@ function localBusinessSchema({ world, config, name, outlets }) {
       : configured === "none"
         ? null
         : configured;
-  const places = (outlets || []).filter(
-    (outlet) => outlet.address || outlet.whatsappDisplay
-  );
-  if (!type || !places.length) return null;
+  if (!type || !location) return null;
 
   const url = siteUrl(`/${slug}`);
   const image =
@@ -100,43 +97,38 @@ function localBusinessSchema({ world, config, name, outlets }) {
 
   return {
     "@context": "https://schema.org",
-    "@graph": places.map((outlet, index) => ({
-      "@type": type,
-      "@id": `${url}#business${places.length > 1 ? `-${index + 1}` : ""}`,
-      name:
-        places.length > 1
-          ? `${name} — ${outlet.label || outlet.city}`
-          : name,
-      url,
-      ...(image ? { image } : {}),
-      ...(outlet.whatsappDisplay
-        ? { telephone: outlet.whatsappDisplay }
-        : {}),
-      ...(outlet.address
-        ? {
-            address: {
-              "@type": "PostalAddress",
-              streetAddress: outlet.address,
-              addressCountry: "ID",
-            },
-          }
-        : {}),
-      ...(outlet.coords
-        ? {
-            geo: {
-              "@type": "GeoCoordinates",
-              latitude: outlet.coords.lat,
-              longitude: outlet.coords.lng,
-            },
-          }
-        : {}),
-      ...(world?.instagramUrl ? { sameAs: [world.instagramUrl] } : {}),
-      parentOrganization: {
-        "@type": "Organization",
-        name: "Samsara Group",
-        url: siteUrl("/"),
-      },
-    })),
+    "@type": type,
+    "@id": `${url}#business`,
+    name,
+    url,
+    ...(image ? { image } : {}),
+    ...(location.whatsappDisplay
+      ? { telephone: location.whatsappDisplay }
+      : {}),
+    ...(location.address
+      ? {
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: location.address,
+            addressCountry: "ID",
+          },
+        }
+      : {}),
+    ...(location.coords
+      ? {
+          geo: {
+            "@type": "GeoCoordinates",
+            latitude: location.coords.lat,
+            longitude: location.coords.lng,
+          },
+        }
+      : {}),
+    ...(world?.instagramUrl ? { sameAs: [world.instagramUrl] } : {}),
+    parentOrganization: {
+      "@type": "Organization",
+      name: "Samsara Group",
+      url: siteUrl("/"),
+    },
   };
 }
 
@@ -164,34 +156,26 @@ export default function BrandPageView({ world, config = {} }) {
   const features = (world?.features || []).filter((card) => card?.title);
   const featuresHeading = world?.featuresHeading || "";
 
-  const outlets = outletsForWorld(world, config);
-  const primary = outlets[0] || null;
+  const location = locationForWorld(world, config);
   const hasCoords =
     typeof world?.mapLat === "number" && typeof world?.mapLng === "number";
   const coords =
-    primary?.coords ||
+    location?.coords ||
     (hasCoords ? { lat: world.mapLat, lng: world.mapLng } : config.coords || null);
 
-  const address = primary?.address || world?.address || config.address || null;
-  const whatsapp = primary?.whatsappDisplay || world?.whatsapp || config.whatsapp || null;
-  const primaryHours = primary?.hours || [];
+  const address = location?.address || null;
+  const whatsappHref = location ? waHref(location) : null;
+  const mapsUrl = location ? mapsHref(location) : null;
   const portraitUrl = world?.image ? sizedUrl(world.image, 1100) : config.image || null;
   const panels = menuPanels(world?.menuPanels, name);
   const businessSchema = localBusinessSchema({
     world,
     config,
     name,
-    outlets,
+    location,
   });
 
-  const hasLocation = Boolean(
-    outlets.length ||
-      coords ||
-      address ||
-      whatsapp ||
-      primaryHours.length ||
-      (world?.hours || []).length
-  );
+  const hasLocation = Boolean(location || coords);
 
   return (
     <>
@@ -345,9 +329,9 @@ export default function BrandPageView({ world, config = {} }) {
                 <LeafletMap
                   lat={coords.lat}
                   lng={coords.lng}
-                  zoom={primary?.mapZoom || world?.mapZoom || 16}
+                  zoom={location?.mapZoom || world?.mapZoom || 16}
                   className="w-full h-full"
-                  label={`Lokasi ${name}${outlets.length > 1 && primary?.label ? ` — ${primary.label}` : ""}${address ? `, ${address}` : ""}`}
+                  label={`Lokasi ${name}${address ? `, ${address}` : ""}`}
                 />
               </div>
             ) : null}
@@ -355,76 +339,47 @@ export default function BrandPageView({ world, config = {} }) {
               <p className="text-body-md text-on-surface font-medium">{name}</p>
               {tagline ? <p className="text-body-sm text-on-surface-variant">{tagline}</p> : null}
 
-              {outlets.length ? (
-                <div className={outlets.length > 1 ? "mt-5 grid gap-6 sm:grid-cols-2" : "mt-2"}>
-                  {outlets.map((outlet) => {
-                    const whatsappHref = waHref(outlet);
-                    const mapsUrl = mapsHref(outlet);
-                    return (
-                      <div
-                        key={outlet.id}
-                        className={outlets.length > 1 ? "border-t border-outline-variant pt-4" : ""}
-                      >
-                        {outlets.length > 1 ? (
-                          <p className="mb-1 font-label text-body-sm uppercase tracking-[0.15em] text-on-surface-variant">
-                            {outlet.label || outlet.city}
-                          </p>
-                        ) : null}
-                        {outlet.address ? (
-                          <p className="text-body-sm text-on-surface-variant">{outlet.address}</p>
-                        ) : null}
-                        {whatsappHref && outlet.whatsappDisplay ? (
-                          <a
-                            href={whatsappHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-2 inline-flex min-h-[44px] items-center gap-2 text-body-sm text-primary underline underline-offset-4 transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
-                          >
-                            WhatsApp: {outlet.whatsappDisplay}
-                            <svg
-                              width="12"
-                              height="12"
-                              viewBox="0 0 12 12"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.5"
-                              aria-hidden="true"
-                            >
-                              <path d="M1 6h10M7 2l4 4-4 4" />
-                            </svg>
-                          </a>
-                        ) : outlet.whatsappDisplay ? (
-                          <p className="text-body-sm text-on-surface-variant">
-                            WhatsApp: {outlet.whatsappDisplay}
-                          </p>
-                        ) : null}
-                        <BrandHours hours={outlet.hours} className="mt-3" />
-                        {mapsUrl ? (
-                          <a
-                            href={mapsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-3 inline-flex min-h-[44px] items-center text-label-caps-sm uppercase tracking-widest text-on-surface underline underline-offset-4 transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
-                          >
-                            Open in Maps ↗
-                          </a>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : address || whatsapp || primaryHours.length ? (
+              {location ? (
                 <div className="mt-2">
-                  {address ? (
-                    <p className="text-body-sm text-on-surface-variant">{address}</p>
+                  {location.address ? (
+                    <p className="text-body-sm text-on-surface-variant">{location.address}</p>
                   ) : null}
-                  {whatsapp ? (
-                    <p className="text-body-sm text-on-surface-variant">WhatsApp: {whatsapp}</p>
+                  {whatsappHref && location.whatsappDisplay ? (
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex min-h-[44px] items-center gap-2 text-body-sm text-primary underline underline-offset-4 transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
+                    >
+                      WhatsApp: {location.whatsappDisplay}
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 12 12"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        aria-hidden="true"
+                      >
+                        <path d="M1 6h10M7 2l4 4-4 4" />
+                      </svg>
+                    </a>
+                  ) : location.whatsappDisplay ? (
+                    <p className="text-body-sm text-on-surface-variant">
+                      WhatsApp: {location.whatsappDisplay}
+                    </p>
                   ) : null}
-                  <BrandHours
-                    hours={primaryHours.length ? primaryHours : world?.hours}
-                    className="mt-3"
-                  />
+                  <BrandHours hours={location.hours} className="mt-3" />
+                  {mapsUrl ? (
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex min-h-[44px] items-center text-label-caps-sm uppercase tracking-widest text-on-surface underline underline-offset-4 transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
+                    >
+                      Open in Maps ↗
+                    </a>
+                  ) : null}
                 </div>
               ) : null}
             </div>

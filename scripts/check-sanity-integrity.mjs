@@ -18,7 +18,7 @@ const client = createClient({
 });
 
 const worlds = await client.fetch(
-  `*[_type == "world"]{ _id, name, "slug": slug.current }`
+  `*[_type == "world"]{ _id, name, "slug": slug.current, city, status, featured, address, whatsapp }`
 );
 
 const errors = [];
@@ -44,6 +44,12 @@ for (const world of worlds) {
 
   if (reserved.includes(slug) && world._id !== `world-${slug}`) {
     errors.push(`${world._id}: slug reserved "${slug}" dipakai brand lain`);
+  }
+
+  const isPublic = world.status === "active" && world.featured !== false;
+  const hasLocation = Boolean(world.address || world.whatsapp);
+  if (isPublic && hasLocation && !world.city) {
+    errors.push(`${world._id}: city kosong untuk lokasi publik`);
   }
 }
 

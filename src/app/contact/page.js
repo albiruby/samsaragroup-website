@@ -6,48 +6,31 @@ import ScrollReveal from "@/components/ScrollReveal";
 import BrandHours from "@/components/BrandHours";
 import { getContactWorlds } from "@/sanity/lib/queries";
 import {
-  contactFallbackOutlets,
-  groupOutletsByBrand,
+  contactFallbackLocations,
+  locationsFromWorlds,
   mapsHref,
-  outletsFromWorlds,
   waHref,
-} from "@/lib/outlets";
+} from "@/lib/locations";
 
 export const metadata = {
   title: "Contact — Samsara Group",
   description:
-    "Address, WhatsApp, opening hours, and maps for every Samsara Group restaurant, stay, and café.",
+    "Address, WhatsApp, opening hours, and maps for every Samsara Group location.",
   alternates: {
     canonical: "/contact",
   },
   openGraph: openGraphFor({ path: "/contact" }),
 };
 
-function citiesOf(outlets) {
-  return [...new Set(outlets.map((outlet) => outlet.city).filter(Boolean))];
-}
-
-function OutletBlock({ outlet, showLabel, separator }) {
-  const whatsapp = waHref(outlet);
-  const maps = mapsHref(outlet);
+function LocationBlock({ location }) {
+  const whatsapp = waHref(location);
+  const maps = mapsHref(location);
 
   return (
-    <div
-      className={
-        separator
-          ? "mt-5 border-t border-outline-variant pt-5"
-          : undefined
-      }
-    >
-      {showLabel ? (
-        <p className="font-label text-body-sm uppercase tracking-[0.15em] text-on-surface-variant">
-          {outlet.label || outlet.city}
-        </p>
-      ) : null}
-
-      {outlet.address ? (
-        <p className="mt-2 text-body-sm leading-relaxed text-on-surface-variant">
-          {outlet.address}
+    <div className="mt-3">
+      {location.address ? (
+        <p className="text-body-sm leading-relaxed text-on-surface-variant">
+          {location.address}
         </p>
       ) : null}
 
@@ -59,7 +42,7 @@ function OutletBlock({ outlet, showLabel, separator }) {
           data-cursor="VIEW"
           className="mt-4 inline-flex min-h-[44px] items-center gap-3 text-body-md font-medium text-primary underline underline-offset-4 transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
         >
-          {outlet.whatsappDisplay}
+          {location.whatsappDisplay}
           <svg
             width="14"
             height="14"
@@ -74,7 +57,7 @@ function OutletBlock({ outlet, showLabel, separator }) {
         </a>
       ) : null}
 
-      <BrandHours hours={outlet.hours} className="mt-3" />
+      <BrandHours hours={location.hours} className="mt-3" />
 
       {maps ? (
         <a
@@ -90,33 +73,21 @@ function OutletBlock({ outlet, showLabel, separator }) {
   );
 }
 
-function BrandCard({ brand }) {
-  const cities = citiesOf(brand.outlets);
-  const multiple = brand.outlets.length > 1;
-
+function BrandCard({ location }) {
   return (
     <article className="flex w-full max-w-[460px] flex-col border border-outline-variant bg-surface-container-low p-6 md:w-[calc(50%-0.75rem)] xl:w-[calc(33.333%-1rem)]">
       <span className="font-label text-body-sm uppercase tracking-[0.15em] text-on-surface-variant">
-        {cities.join(" · ") || "Location"}
+        {location.city || location.label || "Location"}
       </span>
       <h2 className="mt-2 font-display text-title-lg uppercase text-on-surface">
-        {brand.brand}
+        {location.brand}
       </h2>
 
-      <div className="mt-3 flex flex-col">
-        {brand.outlets.map((outlet, index) => (
-          <OutletBlock
-            key={outlet.id}
-            outlet={outlet}
-            showLabel={multiple}
-            separator={multiple && index > 0}
-          />
-        ))}
-      </div>
+      <LocationBlock location={location} />
 
       <div className="mt-auto flex justify-end pt-6">
         <Link
-          href={brand.brandHref}
+          href={location.brandHref}
           className="inline-flex min-h-[44px] items-center gap-2 text-label-caps-sm uppercase tracking-widest text-on-surface transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
         >
           View Brand
@@ -131,11 +102,11 @@ export default async function ContactPage() {
   const worlds = await getContactWorlds();
   /*
    * A failed fetch may use the seeded three locations; a successful fetch with
-   * no outlets must stay empty. That distinction stops a closed outlet from
+   * no locations must stay empty. That distinction stops a removed location from
    * coming back just because the CMS was intentionally emptied.
    */
-  const outlets = worlds === null ? contactFallbackOutlets() : outletsFromWorlds(worlds);
-  const brands = groupOutletsByBrand(outlets);
+  const locations =
+    worlds === null ? contactFallbackLocations() : locationsFromWorlds(worlds);
 
   return (
     <>
@@ -150,7 +121,7 @@ export default async function ContactPage() {
       </section>
 
       <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-28">
-        {brands.length === 0 ? (
+        {locations.length === 0 ? (
           <div className="flex min-h-[220px] flex-col items-center justify-center border border-dashed border-outline-variant bg-surface-container-low px-6 py-12 text-center">
             <p className="text-body-md text-on-surface-variant">
               No brand locations are published yet.
@@ -164,8 +135,8 @@ export default async function ContactPage() {
           </div>
         ) : (
           <div className="flex flex-wrap gap-6">
-            {brands.map((brand) => (
-              <BrandCard key={brand.brandSlug} brand={brand} />
+            {locations.map((location) => (
+              <BrandCard key={location.id} location={location} />
             ))}
           </div>
         )}
