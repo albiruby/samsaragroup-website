@@ -27,6 +27,7 @@
     "audit:pii": "node scripts/audit-sanity-pii.mjs",
     "migrate:worlds": "node scripts/migrate-world-sections.mjs",
     "migrate:flatten": "node scripts/migrate-flatten-outlets.mjs",
+    "cleanup:legacy": "node scripts/cleanup-world-legacy-fields.mjs",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
