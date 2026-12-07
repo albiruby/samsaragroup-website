@@ -28,6 +28,7 @@
     "migrate:worlds": "node scripts/migrate-world-sections.mjs",
     "migrate:flatten": "node scripts/migrate-flatten-outlets.mjs",
     "cleanup:legacy": "node scripts/cleanup-world-legacy-fields.mjs",
+    "migrate:career-brand": "node scripts/migrate-career-brand-reference.mjs",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {

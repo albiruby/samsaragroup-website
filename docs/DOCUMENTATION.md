@@ -778,6 +778,12 @@ Di `website/scripts/`:
 | Script | Fungsi | Risiko |
 |---|---|---|
 | `smoke.mjs` | uji cepat produksi (dipakai `npm run smoke`; `SMOKE_PREVIEW=1` untuk staging) | baca saja |
+| `check-links.mjs` | cek tautan internal di build/produksi | baca saja |
+| `check-sanity-integrity.mjs` | validasi slug, `city`, field legacy, dan `career.brand` | baca saja |
+| `migrate-world-sections.mjs` | migrasi satu kali `sections[]` → field top-level | menulis hanya dengan `--apply` |
+| `migrate-flatten-outlets.mjs` | migrasi satu kali `outlets[]` → satu world per lokasi | menulis hanya dengan `--apply` |
+| `cleanup-world-legacy-fields.mjs` | hapus `categories`, `sections`, `menuPanels[].layout` + backup JSON | menulis hanya dengan `--apply` |
+| `migrate-career-brand-reference.mjs` | ubah `career.brand` string → reference `world` | menulis hanya dengan `--apply` |
 | `should-build.mjs` | dipakai `ignoreCommand` Vercel: exit 0 = lewati build, exit 1 = build | baca git saja; dipanggil Vercel, bukan npm |
 | `backup-dataset.ps1` *(repo studio)* | ekspor dataset Sanity + simpan 14 arsip terbaru | menulis berkas lokal saja |
 | `backup-and-upload.ps1` *(repo studio)* | ekspor → unggah ke Google Drive → simpan 7 | menulis ke Drive; ukuran + MD5 diverifikasi bila tersedia |
