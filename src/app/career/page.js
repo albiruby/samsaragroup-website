@@ -121,10 +121,7 @@ export default async function CareerPageRoute() {
                 ...(job.postedAt ? { datePosted: job.postedAt } : {}),
                 hiringOrganization: {
                   "@type": "Organization",
-                  name:
-                    job.brand && job.brand !== "group"
-                      ? `${job.brand.charAt(0).toUpperCase()}${job.brand.slice(1)}`
-                      : SITE,
+                  name: job.brand || SITE,
                   sameAs: SITE_URL,
                 },
                 ...(job.location ? { jobLocationType: job.location } : {}),

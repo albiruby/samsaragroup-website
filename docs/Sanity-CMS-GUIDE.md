@@ -790,13 +790,13 @@ Set `active` = `false` untuk sembunyikan slide tanpa menghapus.
 
 ### Career
 
-Satu dokumen = satu lowongan. Field: `title`, `slug`, `department`, `brand`,
+Satu dokumen = satu lowongan. Field: `title`, `department`, `brand`,
 `location`, `employmentType`, `summary`, `description`, `requirements[]`,
-`applyUrl`, `isUrgent`, `postedAt`.
+`applyUrl`, `isUrgent`, `status`, `order`, `postedAt`.
 
-Mengisi `brand` akan memunculkan `speciality` brand itu di
-kartu lowongan (lihat `career/page.js`). Brand diambil dari daftar dropdown
-yang sama, jadi brand harus aktif dulu.
+`brand` adalah **reference ke dokumen World**. Pilih world yang sesuai
+(mis. `Samsara Jakarta`); kosongkan untuk lowongan tingkat grup. Nama world
+dipakai sebagai chip di kartu dan `hiringOrganization.name` di JSON-LD.
 
 ### Career Page
 

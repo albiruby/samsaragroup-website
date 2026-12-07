@@ -426,6 +426,7 @@ Catatan tipe masuk:
 - `menuPanels[]`: **satu panel = satu halaman menu**. Jumlah panel menentukan tampilan otomatis (1 tunggal, 2+ flipbook).
 - `menuStyle`: `auto` (default), `flipbook`, `grid`, atau `pager`. Pilih di Studio grup **6 - Menu** untuk memaksa tampilan; `auto` memakai flipbook untuk 2+ halaman.
 - `localBusinessType`: tipe JSON-LD LocalBusiness. `none` = tidak ada schema; dipakai bila lokasi punya alamat atau WhatsApp.
+- Validasi form: `whatsapp` harus 8–15 digit; `mapLat` dan `mapLng` harus diisi berpasangan; `menuPanels` maks 60, `hours` maks 6, `ctas` maks 4.
 
 ### 7.2 `event` — `/events`
 
@@ -439,6 +440,7 @@ Catatan tipe masuk:
 Grup **1 - Role** (`title`, `department`, `brand`, `location`, `employmentType`), **2 - Description** (`summary`, `description`, `requirements[]`), **3 - Apply** (`applyUrl`), **4 - Publishing** (`isUrgent`, `status`, `order`, `postedAt`). `slug` dihapus 27/11 karena tidak dipakai URL/JSON-LD.
 
 - Hanya `status = "active"` yang tampil.
+- `brand` adalah **reference ke dokumen `world`** (mis. `Samsara Jakarta`). Kosong = lowongan tingkat grup. Nama world dipakai sebagai chip dan `hiringOrganization.name` di JSON-LD.
 - `postedAt` kosong → website memakai tanggal hari ini.
 
 ### 7.4 `careerPage` — teks halaman `/career`

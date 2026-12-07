@@ -244,7 +244,7 @@ export async function getCareers(): Promise<CareerList> {
   try {
     const docs = await client.fetch(
       `*[_type == "career" && status == "active"] | order(order asc, title asc) {
-        _id, title, department, brand, location, employmentType,
+        _id, title, department, "brand": brand->name, location, employmentType,
         summary, description,
         "requirements": requirements[]{ _key, text },
         applyUrl, isUrgent, postedAt

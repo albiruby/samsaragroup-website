@@ -25,15 +25,6 @@ const DEPARTMENT_ORDER = [
   "Marketing",
 ];
 
-const BRAND_LABELS = {
-  samsara: "Samsara",
-  svarga: "Svarga",
-  acasa: "Acasa",
-  outpace: "Outpace",
-  grove: "Grove",
-  group: "Samsara Group",
-};
-
 const MONTHS = [
   "Januari",
   "Februari",
@@ -191,7 +182,7 @@ export default function CareerList({
                       ) : null}
                       {job.brand ? (
                         <span className="inline-flex items-center rounded-full border border-outline-variant px-4 py-1.5 text-label-caps-sm uppercase tracking-widest text-on-surface-variant">
-                          {BRAND_LABELS[job.brand] || job.brand}
+                          {job.brand}
                         </span>
                       ) : null}
                     </div>
