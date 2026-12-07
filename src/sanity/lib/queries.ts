@@ -61,6 +61,7 @@ type HomePageDoc = {
   brandsHeading?: string;
   brandsBody?: string;
   brandsCounterLabel?: string;
+  brands?: { _id?: string; slug?: string }[] | null;
   seoTitle?: string;
   seoDescription?: string;
 };
@@ -78,6 +79,7 @@ export async function getHomePage(): Promise<HomePageDoc | null> {
         aboutEyebrow, aboutHeadingLine1, aboutHeadingLine2, aboutBody,
         aboutCtaLabel, aboutCtaHref, aboutImage, aboutImageAlt,
         brandsEyebrow, brandsHeading, brandsBody, brandsCounterLabel,
+        "brands": brands[]->{ _id, "slug": slug.current },
         seoTitle, seoDescription
       }`,
       {},
@@ -145,6 +147,11 @@ const WORLD_PROJECTION = `{
   mapLat,
   mapLng,
   mapZoom,
+  "outlets": outlets[]{
+    _key, label, city, address, whatsappDisplay, whatsappNumber,
+    "hours": hours[]{ _key, label, value },
+    mapLat, mapLng, mapZoom, active
+  },
   seoTitle,
   seoDescription,
   socialImage,
@@ -325,15 +332,30 @@ export async function getAboutPage(): Promise<AboutPageDoc | null> {
   }
 }
 
-export async function getContactInfo() {
+/**
+ * Every public brand with its outlets. The contact page flattens this into one
+ * card per outlet; the brand page uses the same array for FIND US. Top-level
+ * address/WhatsApp/map fields are projected only so an unmigrated brand can still
+ * render one location.
+ */
+export async function getContactWorlds() {
   try {
     return await client.fetch(
-      `*[_id == "contactInfo"][0] { _id, whatsapp[]{label, city, display, phone}, addresses[]{label, address}, hours }`,
+      `*[_type == "world" && status == "active" && featured != false] | order(order asc, name asc) {
+        _id, name, "slug": slug.current, order,
+        address, whatsapp, mapLat, mapLng, mapZoom,
+        "hours": hours[]{ _key, label, value },
+        "outlets": outlets[]{
+          _key, label, city, address, whatsappDisplay, whatsappNumber,
+          "hours": hours[]{ _key, label, value },
+          mapLat, mapLng, mapZoom, active
+        }
+      }`,
       {},
       revalidate
     );
   } catch (e) {
-    console.error("getContactInfo failed:", e.message);
+    console.error("getContactWorlds failed:", e.message);
     return null;
   }
 }

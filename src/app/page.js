@@ -60,12 +60,37 @@ const safeHref = (nilai, bawaan) => {
   return safeUrl(value) || bawaan;
 };
 
+const HOME_BRAND_LIMIT = 6;
+
+/**
+ * The homepage is a curated shop window, not the full brand directory. The
+ * editor's `homePage.brands` array owns the selection and order; the brand list
+ * fills in when the array is missing or none of its references are public.
+ */
+function selectHomeBrands(cards, references) {
+  const bySlug = new Map(cards.map((card) => [card.slug, card]));
+  const seen = new Set();
+  const curated = [];
+
+  for (const reference of references || []) {
+    const card = bySlug.get(reference?.slug);
+    if (!card || seen.has(card.slug)) continue;
+    seen.add(card.slug);
+    curated.push(card);
+  }
+
+  return (curated.length ? curated : cards).slice(0, HOME_BRAND_LIMIT);
+}
+
 export default async function Page() {
   const [slides, doc, cards] = await Promise.all([
     getCarouselImages("home"),
     getHomePage(),
     getBrandCards(),
   ]);
+
+  const brandCards = selectHomeBrands(cards, doc?.brands);
+  const totalBrands = cards.length;
 
   const marqueeImages = slides
     .filter((s) => s.image)
@@ -95,5 +120,12 @@ export default async function Page() {
     brandsCounterLabel: isi(doc?.brandsCounterLabel, HOME_DEFAULTS.brandsCounterLabel),
   };
 
-  return <HomePage marqueeImages={marqueeImages} home={home} brandCards={cards} />;
+  return (
+    <HomePage
+      marqueeImages={marqueeImages}
+      home={home}
+      brandCards={brandCards}
+      totalBrands={totalBrands}
+    />
+  );
 }

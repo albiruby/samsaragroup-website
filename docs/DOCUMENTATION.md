@@ -258,7 +258,7 @@ src/sanity/lib/client.ts            ← tokenless, aman untuk server & client
         │
         ▼
 src/sanity/lib/queries.ts           ← getEvents, getWorlds, getWorldBySlug, getBrandNavConfig,
-        │                             getCareers, getCareerPage, getContactInfo, getCarouselImages
+        │                             getCareers, getCareerPage, getContactWorlds, getCarouselImages
         │  WORLD_CARD_PROJECTION untuk kartu/nav; WORLD_PROJECTION untuk halaman brand
         ▼
 src/sanity/lib/brands.ts            ← getBrandCards(), getBrandNav(), filter isPublic()
@@ -271,7 +271,7 @@ Poin teknis:
 
 - **HTML dirender per request** karena nonce CSP; `force-dynamic` hanya tersisa di `sitemap.js`. Setiap `client.fetch` diberi `next: { revalidate: 60 }`, dan route `[slug]` memakai `revalidate = 60` yang sama supaya brand yang dihapus berhenti menjawab 200.
 - **Semua `get*` menangkap error** dan mengembalikan nilai aman (`[]` / `null`), jadi CMS down tidak menjatuhkan halaman.
-- **Halaman brand membaca field top-level** (`description`, `specifications[]`, `features[]`, `menuPanels[]`, `mapLat/Lng/Zoom`). Tidak ada lagi `sections[]` yang perlu di-hydrate; form Studio dan template memakai daftar field yang sama.
+- **Halaman brand membaca field top-level** (`description`, `specifications[]`, `features[]`, `menuPanels[]`, `outlets[]`) dan memakai field lokasi lama (`address`, `whatsapp`, `mapLat/Lng/Zoom`, `hours`) hanya sebagai fallback untuk brand yang belum punya outlets. Tidak ada lagi `sections[]` yang perlu di-hydrate; form Studio dan template memakai daftar field yang sama.
 - **`BrandPageView`** adalah satu-satunya renderer kelima brand mapan. Halaman route tinggal memanggil `loadBrand()` dan meneruskan `world` + konfigurasi cadangan.
 - **`getBrandCards()` dan `getBrandNav()` punya fallback berbeda** — daftar seed lokal, supaya CMS down tidak membuat `/brands` kosong atau dropdown mati.
 
@@ -281,7 +281,7 @@ Poin teknis:
 
 | Route | File | Sumber data |
 |---|---|---|
-| `/` | `app/page.js` → `HomePage.js` | **hardcoded**, kecuali marquee (`carouselImage` placement `home`) |
+| `/` | `app/page.js` → `HomePage.js` | dokumen `homePage` + maksimal 6 brand dari `homePage.brands`; marquee dari `carouselImage` placement `home` |
 | `/about` | `app/about/page.js` | dokumen `aboutPage` (fallback literal di berkas) |
 | `/brands` | `app/brands/page.js` | `getBrandCards()` |
 | `/samsara` | `app/samsara/page.js` → `BrandPageView` | dokumen `world` (lihat §5.1) |
@@ -291,7 +291,7 @@ Poin teknis:
 | `/grove` | `app/grove/page.js` → `BrandPageView` | idem |
 | `/events` | `app/events/page.js` | `getEvents()` — semua event, urut `date` desc |
 | `/career` | `app/career/page.js` | `getCareerPage()` + `getCareers()` (status `active`) |
-| `/contact` | `app/contact/page.js` | `getContactInfo()` + fallback hardcoded |
+| `/contact` | `app/contact/page.js` | `getContactWorlds()` → flatten `world.outlets[]`; fallback 3 lokasi saat CMS mati |
 | `/[slug]` | `app/[slug]/page.js` | dokumen `world` penuh — **brand baru** |
 | `/sitemap.xml` | `app/sitemap.js` | `getBrandCards()` + daftar statis |
 | `/robots.txt` | `app/robots.js` | statis |
@@ -353,7 +353,7 @@ Di `src/components/` (±30 file).
 
 | Komponen | Fungsi |
 |---|---|
-| `HomePage.js` | seluruh isi homepage (hardcoded) |
+| `HomePage.js` | hero/about dari `homePage`; grid maksimal 6 brand kurasi + tile See All Brands |
 | `BrandPageView.jsx` | renderer bersama kelima halaman brand: hero, carousel, fitur, kolom copy+spesifikasi, menu, peta/alamat/jam |
 | `CareerList.jsx` | daftar lowongan + filter departemen + chip **Posted At** |
 | `HeroCarousel.js` | carousel hero halaman brand (dot `aria-label="Go to image N"`) |
@@ -411,16 +411,17 @@ dan `heroIntro`; `menuPanels` sekarang field top-level dan benar-benar dirender.
 
 Catatan tipe masuk:
 
-- `hours[]` = baris `{ label, value }` — **per kategori, bukan per hari**. Contoh: `Weekdays` / `10:00 - 22:00`, `Weekend` / `09:00 - 01:00`.
+- `hours[]` = baris `{ label, value }` — **per outlet / per brand, bukan per hari**. Contoh: `Weekdays` / `10:00 - 22:00`, `Weekend` / `09:00 - 01:00`.
+- `outlets[]` = daftar lokasi: `{ label, city, address, whatsappDisplay, whatsappNumber, hours[], mapLat/Lng/Zoom, active }`. Satu brand boleh punya banyak lokasi. `/contact` menampilkan satu kartu per brand dengan semua outlet di dalamnya; halaman brand memakai outlet pertama yang aktif sebagai peta utama.
 - `ctas[].kind` pilihan di Studio kini hanya tiga: `reservation`, `roomrate`, `instagram`. Kind `menu`, `location`, `career`, `links` sudah dibuang dari schema (lihat §8.2).
 - `status`: `active` (tampil) / `draft` (404, hanya Studio) / `archived` (404, disimpan sebagai arsip). Default `active`.
 - `featured`: boolean, default `true`. `false` membuat halaman brand 404.
 - `order`: default 100; angka kecil tampil lebih dulu, kosong berarti paling akhir.
 - `logo`: dipakai sebagai judul hero halaman brand. Kosong → nama brand tampil sebagai teks.
-- `whatsapp`: nomor yang **ditampilkan** di blok FIND US (boleh memakai `+` dan garis). Berbeda dari `contactInfo.whatsapp[].phone` yang dipakai untuk tautan `wa.me`.
+- `whatsapp`: field **legacy** untuk nomor yang ditampilkan; dipakai hanya jika `outlets[]` kosong. Untuk lokasi baru, isi `whatsappDisplay` dan `whatsappNumber` di outlet.
 - `menuPanels[]`: **satu panel = satu halaman menu**. Jumlah panel menentukan tampilan otomatis (1 tunggal, 2+ flipbook).
 - `menuStyle`: `auto` (default), `flipbook`, `grid`, atau `pager`. Pilih di Studio grup **6 - Menu** untuk memaksa tampilan; `auto` memakai flipbook untuk 2+ halaman.
-- `localBusinessType`: tipe JSON-LD LocalBusiness. `none` = tidak ada schema; hanya dipakai bila `address` atau `whatsapp` terisi.
+- `localBusinessType`: tipe JSON-LD LocalBusiness. `none` = tidak ada schema; dipakai bila ada outlet dengan alamat atau WhatsApp (atau field legacy terisi).
 
 ### 7.2 `event` — `/events`
 
@@ -440,11 +441,11 @@ Grup **1 - Role** (`title`, `department`, `brand`, `location`, `employmentType`)
 
 Grup: **Hero** (`eyebrow`, `title`, `intro`), **Listings** (`showBrandStrip`, `positionsHeading`), **Teks Bawah** (`emptyEyebrow`, `emptyHeadline`, `emptyMessage`, `emptyCtaLabel`, `applyNote`), **Apply** (`applyUrl` = Google Form default), **SEO** (`seoTitle`, `seoDescription`). `theme` dan `emptyCtaUrl` dihapus 27/11; tombol Teks Bawah memakai `applyUrl`.
 
-### 7.5 `contactInfo` — `/contact`
+### 7.5 `contactInfo` — legacy (tidak dipakai website)
 
 `whatsapp[]` (`label`, `city`, `display`, `phone`), `addresses[]` (`label`, `address`), `hours` (string).
 
-> **Penting:** `display` = nomor yang ditampilkan (boleh pakai `+` dan garis); `phone` = nomor untuk link `https://wa.me/<phone>`. `phone` divalidasi hanya digit (8–15 karakter, mulai `62`). **Keduanya harus konsisten.** Nomor Samsara tidak dicatat di sini — baca nilainya dari Studio → **Contact Info** (contoh format: `+62 812-3456-7890` / `6281234567890`).
+> **Legacy sejak 7 Desember 2026.** Halaman `/contact` sekarang membaca `world.outlets[]`; `contactInfo` hanya disimpan sebagai arsip dan tidak lagi memengaruhi website. Untuk mengubah nomor, alamat, atau jam, edit outlet pada dokumen brand: grup **7 — Location & Map** → **Outlets / Locations**.
 
 ### 7.6 `carouselImage` — marquee homepage
 
@@ -724,11 +725,11 @@ Semua read-only dan tanpa secret. `ci.yml` memakai Node dari `.nvmrc`. `client.t
 ## 13. Cookbook — tugas umum
 
 **A. Ganti nomor WhatsApp**
-1. Halaman **Contact** → Studio → **Contact Info** → ubah `display` **dan** `phone` (tanpa `+`, mulai `62`).
-2. Halaman **brand** → Studio → dokumen brand → tab **7 - Contact & Links** → `WhatsApp Number`. Isinya nomor yang ditampilkan (boleh pakai `+` dan garis).
-> Dua tempat, dua kegunaan: `contactInfo` menggerakkan halaman Contact, `world.whatsapp` menggerakkan blok FIND US di halaman brand. Tidak ada lagi nomor yang ditulis di kode.
+1. Studio → dokumen brand → tab **7 - Location & Map** → **Outlets / Locations** → pilih outlet.
+2. Ubah `WhatsApp Display` (nomor yang dilihat) **dan** `WhatsApp Number` (digit saja, mulai `62`).
+> Satu sumber: `world.outlets[]` menggerakkan halaman Contact, kartu outlet, dan blok FIND US halaman brand. `contactInfo` lama tidak lagi dipakai.
 
-**B. Ubah alamat** → Studio → **Contact Info** → `addresses[]`; halaman brand: `world.address`.
+**B. Ubah alamat** → Studio → dokumen brand → **Outlets / Locations** → `Address`. Untuk lokasi baru, klik **Add item** di Outlets, isi `City`, `Label`, alamat, WhatsApp, jam, dan koordinat.
 
 **C. Tambah/ubah event** → Studio → **Events** → dokumen `event`. Muncul ~1 menit. Detail diarahkan lewat `link`.
 
@@ -873,7 +874,7 @@ Workflow: `website/.github/workflows/uptime.yml` (GitHub Actions).
 > Daftar **gabungan** — isi, teknis, dan hal-hal yang sengaja dibiarkan — ada di **§21**. Bagian ini hanya menyimpan catatan teknis per item.
 
 1. ~~**Halaman hand-tuned tidak menegakkan `status`/`featured`** (§8.1).~~ **Selesai 18/10** — kelima halaman statis kini memanggil `notFound()` bila dokumennya ada dan berstatus draft/archived/not-featured. Bila dokumennya tidak ada sama sekali (CMS mati), halaman tetap tampil dari salinan bawaan.
-2. **Nomor telepon tersebar di dua dokumen CMS** — `contactInfo.whatsapp[]` untuk halaman Contact, `world.whatsapp` untuk blok FIND US tiap brand — ditambah fallback di `contact/page.js` dan `src/lib/brand-pages.js`. Satu perubahan nomor menyentuh dua tempat di Studio.
+2. ~~**Nomor telepon tersebar di dua dokumen CMS** — `contactInfo.whatsapp[]` untuk halaman Contact, `world.whatsapp` untuk blok FIND US tiap brand — ditambah fallback di `contact/page.js` dan `src/lib/brand-pages.js`.~~ **Selesai 7 Desember 2026** — nomor, alamat, jam, dan koordinat kini per outlet di `world.outlets[]`; `contactInfo` menjadi arsip legacy.
 3. **Dua sumber data brand:** `/brands` dan homepage pakai `getBrandCards()`, Header/Footer pakai `getBrandNav()`; fallback keduanya berbeda, jadi saat CMS down daftar bisa tidak sinkron.
 4. ~~**`world.categories`** ada di schema tetapi tidak diproyeksikan/dibaca.~~ **Sudah dihapus dari schema (19/10)** — bersama `sections[].image`, `sections[].features[].image`, dan `world.menuPanels`; keempatnya tidak pernah dibaca website.
 5. **Header preload gambar** (`Header.js`) hanya mencakup Samsara/Svarga/Acasa; Outpace/Grove tidak di-preload, dan daftarnya hardcoded (menduplikasi galeri CMS).

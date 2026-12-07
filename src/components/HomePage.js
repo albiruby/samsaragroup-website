@@ -22,6 +22,8 @@ const fallbackWorlds = BRAND_COPY.map(({ slug, name, title, disciplines }) => ({
   href: `/${slug}`,
 }));
 
+const HOME_BRAND_LIMIT = 6;
+
 const fallbackMarquee = [
   { src: "/ASSETS-SAMSARA/ambience/DSC09421.webp", brand: "Samsara" },
   { src: "/ASSETS-SVARGA/ADR (1 of 15).webp", brand: "Svarga" },
@@ -37,7 +39,7 @@ const fallbackMarquee = [
   { src: "/ASSETS-ACASA/ADR-06529.webp", brand: "Acasa" },
 ];
 
-export default function HomePage({ marqueeImages, home, brandCards }) {
+export default function HomePage({ marqueeImages, home, brandCards, totalBrands }) {
   const slides = marqueeImages?.length ? marqueeImages : fallbackMarquee;
   const worlds = brandCards?.length
     ? brandCards.map((c) => ({
@@ -47,6 +49,12 @@ export default function HomePage({ marqueeImages, home, brandCards }) {
         href: c.href,
       }))
     : fallbackWorlds;
+  const total = Math.max(Number(totalBrands) || 0, worlds.length);
+  const showCtaTile = worlds.length > 0 && worlds.length < HOME_BRAND_LIMIT;
+  const showSeeAllLink = total > worlds.length && !showCtaTile;
+  const cells = worlds.length + (showCtaTile ? 1 : 0);
+  const mdFillers = cells ? (2 - (cells % 2)) % 2 : 0;
+  const lgFillers = cells ? (3 - (cells % 3)) % 3 : 0;
   useEffect(() => {
     const timer = setTimeout(() => {
       document.querySelector(".hero-stagger")?.classList.add("entered");
@@ -127,18 +135,55 @@ export default function HomePage({ marqueeImages, home, brandCards }) {
               {home.brandsBody}
             </p>
             <p className="font-label text-body-sm uppercase tracking-[0.1em] text-on-surface-variant mb-6 lg:mb-8">
-              <NumberCounter target={worlds.length} duration={1000} /> {home.brandsCounterLabel}
+              <NumberCounter target={total} duration={1000} /> {home.brandsCounterLabel}
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-outline-variant">
-              {worlds.map((world) => (
-                <Link key={world.name} href={world.href} className="group card-hover bg-surface-container-low p-5 lg:p-6 hover:bg-surface transition-colors">
-                  <span className="font-label text-body-sm uppercase tracking-[0.1em] text-on-surface-variant block mb-2">{world.tagline}</span>
-                  <h3 className="font-display text-headline-sm uppercase text-on-surface mb-1 group-hover:text-terracotta transition-colors">{world.name}</h3>
-                  <p className="font-label text-body-sm uppercase tracking-[0.1em] text-on-surface-variant">{world.disciplines}</p>
+            {worlds.length ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-outline-variant">
+                {worlds.map((world) => (
+                  <Link key={world.name} href={world.href} className="group card-hover bg-surface-container-low p-5 lg:p-6 hover:bg-surface transition-colors">
+                    <span className="font-label text-body-sm uppercase tracking-[0.1em] text-on-surface-variant block mb-2">{world.tagline}</span>
+                    <h3 className="font-display text-headline-sm uppercase text-on-surface mb-1 group-hover:text-terracotta transition-colors">{world.name}</h3>
+                    <p className="font-label text-body-sm uppercase tracking-[0.1em] text-on-surface-variant">{world.disciplines}</p>
+                  </Link>
+                ))}
+                {showCtaTile ? (
+                  <Link
+                    href="/brands"
+                    className="group card-hover bg-surface-container-low p-5 lg:p-6 hover:bg-surface transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-[-2px]"
+                  >
+                    <span className="font-label text-body-sm uppercase tracking-[0.1em] text-on-surface-variant block mb-2">THE FULL COLLECTION</span>
+                    <h3 className="font-display text-headline-sm uppercase text-on-surface mb-1 group-hover:text-terracotta transition-colors">SEE ALL BRANDS</h3>
+                    <p className="font-label text-body-sm uppercase tracking-[0.1em] text-on-surface-variant inline-flex items-center gap-2">
+                      EXPLORE
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" className="transition-transform group-hover:translate-x-1" aria-hidden="true">
+                        <path d="M1 7h12M8 2l5 5-5 5" />
+                      </svg>
+                    </p>
+                  </Link>
+                ) : null}
+                {Array.from({ length: mdFillers }).map((_, i) => (
+                  <div key={`md-filler-${i}`} className="hidden md:block lg:hidden bg-surface-container-low" aria-hidden="true" />
+                ))}
+                {Array.from({ length: lgFillers }).map((_, i) => (
+                  <div key={`lg-filler-${i}`} className="hidden lg:block bg-surface-container-low" aria-hidden="true" />
+                ))}
+              </div>
+            ) : (
+              <p className="text-body-md text-on-surface-variant">No brands published yet.</p>
+            )}
+            {showSeeAllLink ? (
+              <div className="mt-6 flex justify-end lg:mt-8">
+                <Link
+                  href="/brands"
+                  className="group inline-flex min-h-[44px] items-center gap-3 font-label text-body-sm uppercase tracking-[0.1em] text-on-surface underline underline-offset-4 transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
+                >
+                  See all {total} brands
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" className="transition-transform group-hover:translate-x-1" aria-hidden="true">
+                    <path d="M1 7h12M8 2l5 5-5 5" />
+                  </svg>
                 </Link>
-              ))}
-              <div className="hidden md:block bg-surface-container-low" aria-hidden="true" />
-            </div>
+              </div>
+            ) : null}
           </div>
         </section>
 
