@@ -38,7 +38,7 @@ Dokumen ini ada di `website\docs\`, jadi **ikut version control** bersama kode w
 ### Lapis 1 — Sanity CMS (ubah dari Studio, tanpa deploy)
 Dokumen yang tersimpan di dataset `production`. Perubahan muncul di website dalam **~1 menit**.
 
-Tipe dokumen: `world` (brand), `event`, `career`, `careerPage`, `contactInfo`, `carouselImage`, `brandNav`.
+Tipe dokumen: `world` (brand), `event`, `career`, `careerPage`, `carouselImage`, `brandNav`. `contactInfo` masih terdaftar di schema sebagai arsip, tetapi tidak dibuka dari sidebar dan tidak dibaca website.
 
 ### Lapis 2 — Hardcoded di kode (butuh edit kode + commit + push)
 Semua teks, gambar, tombol, dan markup yang ditulis langsung di file `.js`. Contoh: halaman About, judul hero Outpace/Grove, menu, koordinat peta, label navigasi.
@@ -113,8 +113,10 @@ Field yang **dibaca** (paling relevan):
 - `hours` — baris `{label, value}` **per kategori** (mis. `Weekdays` / `Weekend`), bukan per hari. Dirender `BrandHours` di blok FIND US kelima halaman brand, dan di section peta `[slug]`. Kosong = blok jam tidak muncul sama sekali.
 
 `sections`, `theme`, dan `heroIntro` **sudah dihapus dari schema (26/11)**.
-Dokumen lama yang masih menyimpan `sections` tetap aman: website mengabaikannya
-dan datanya bisa dibersihkan dengan `npm run migrate:worlds`.
+Dokumen lama yang masih menyimpan `sections` tetap aman: website mengabaikannya.
+Data legacy di production sudah dibersihkan 7 Desember 2026 dengan
+`npm run cleanup:legacy` (dry-run default; `--apply` untuk menulis). Skrip itu
+sekaligus membuang `categories` dan `menuPanels[].layout`.
 
 ### `career`
 `title`, `department`, `brand`, `location`, `employmentType`, `summary`, `description`, `requirements[]`, `applyUrl`, `isUrgent`, `status` (=`active` yang tampil), `order`, `postedAt` (kosong = tanggal hari ini). `slug` sudah dihapus 27/11 karena tidak dipakai URL/JSON-LD.
@@ -125,9 +127,9 @@ dan datanya bisa dibersihkan dengan `npm run migrate:worlds`.
 ### `event`
 `title`, `category`, `date`, `time`, `location`, `capacity`, `entry`, `description`, `image`, `link`, `status`.
 
-### `contactInfo`
+### `contactInfo` — arsip
 `whatsapp[]` (`label`, `city`, `display`, `phone`), `addresses[]` (`label`, `address`), `hours`.
-> `display` = yang ditampilkan; `phone` = yang benar-benar di-dial (`https://wa.me/<phone>`). **Keduanya harus konsisten.** Nilai yang berlaku selalu dibaca dari Studio → **Contact Info**; jangan diduplikasi ke dokumen ini. Contoh format (bukan nomor asli): `+62 812-3456-7890` / `6281234567890`.
+> **Legacy sejak 7 Desember 2026.** Dokumen ini tidak dibuka dari sidebar dan tidak dibaca website. Nomor, alamat, dan jam yang berlaku ada di grup **7 - Location & Map** pada dokumen brand. Jangan mengedit `contactInfo`; isinya hanya arsip.
 
 ### `carouselImage`
 `placement` (`home` = marquee homepage), `title`, `image`, `alt`, `brand`, `order`, `active`.
@@ -158,7 +160,7 @@ dan datanya bisa dibersihkan dengan `npm run migrate:worlds`.
 - `getEvents()` — semua dokumen event, urut `date` desc.
 
 ### Contact `/contact`
-- `contactInfo` (whatsapp, alamat, jam) + fallback hardcoded.
+- Field lokasi di dokumen `world` (`city`, `locationLabel`, `address`, `whatsapp`, `hours`) + fallback di `src/lib/locations.js`. Satu kartu = satu world. `contactInfo` lama tidak dipakai.
 
 ### Halaman brand (Samsara / Svarga / Acasa / Outpace / Grove)
 Semua memakai `BrandPageView`. Sumber tiap bagian:
@@ -192,13 +194,11 @@ belum masuk BRANDS Dropdown otomatis dapat baris sendiri di header.
 ## 8. Cookbook — tugas umum
 
 ### A. Ganti nomor WhatsApp
-1. **Halaman Contact** → Studio → **Contact Info** → ubah `display` dan `phone` (`display` boleh pakai `+` dan garis; `phone` hanya angka, mulai `62`). Contoh format (bukan nomor asli): `+62 812-3456-7890` / `6281234567890`.
-2. **Halaman brand** → dokumen brand → tab **7 - Contact & Links** → **WhatsApp Number**.
-> Dua tempat: `contactInfo` untuk halaman Contact, `world.whatsapp` untuk blok FIND US. Tidak ada nomor di kode.
+- Studio → dokumen brand → grup **7 - Location & Map** → **WhatsApp Number**.
+> Satu sumber: field ini menggerakkan kartu `/contact` dan blok FIND US halaman brand. Nomor tidak ada di kode.
 
 ### B. Ubah alamat
-- Studio → **Contact Info** → `addresses[]` untuk halaman Contact.
-- Halaman brand: `world.address`. Kosong → baris alamat tidak ditampilkan.
+- Studio → dokumen brand → grup **7 - Location & Map** → **Address**. Kosong → baris alamat tidak ditampilkan di Contact maupun FIND US.
 
 ### C. Tambah / ubah event
 - Studio → **Events** → dokumen `event`. Muncul di `/events` dalam ~1 menit.
@@ -218,8 +218,8 @@ belum masuk BRANDS Dropdown otomatis dapat baris sendiri di header.
 - Kalau galeri kosong atau CMS tidak bisa dihubungi, halaman jatuh ke foto lokal yang terdaftar di `src/lib/brand-pages.js`.
 
 ### G. Ganti menu brand
-- Studio → dokumen brand → tab **4 - Sections** → section **Menu** → tambah/ganti panel.
-- Satu panel = satu halaman. 1 halaman tampil tunggal, 2 kiri–kanan, 3+ jadi page turner.
+- Studio → dokumen brand → grup **6 - Menu** → **Menu Panels** → tambah/ganti panel.
+- Satu panel = satu halaman. 1 panel tampil tunggal; 2+ menjadi flipbook. Gaya bisa dipaksa lewat **Menu Style** (`auto`/`flipbook`/`grid`/`pager`).
 - Grove & Outpace belum punya panel; selama kosong halaman menampilkan placeholder "Menu coming soon".
 
 ### H. Ubah foto kolom kanan brand
@@ -227,8 +227,8 @@ belum masuk BRANDS Dropdown otomatis dapat baris sendiri di header.
 - Dulu Acasa memakai file lokal `open-hour-acasa.webp`; sekarang kelimanya lewat CMS dan berkas itu hanya disimpan sebagai aset sumber.
 
 ### I. Ganti koordinat peta
-- Studio → dokumen brand → tab **4 - Sections** → section **Map** → `mapLat`, `mapLng`, `mapZoom`.
-- Kelima brand sudah punya section ini; tidak ada lagi koordinat di kode.
+- Studio → dokumen brand → grup **7 - Location & Map** → **Map Latitude**, **Map Longitude**, **Map Zoom**.
+- Kelima brand sudah punya koordinat; tidak ada lagi koordinat di kode.
 
 ### J. Ubah pengelompokan dropdown BRANDS
 - Studio → **BRANDS Dropdown** (`brandNav`). Kosongkan `title` untuk memakai tagline brand pertama di baris itu.
@@ -364,9 +364,9 @@ File `.env.local` di repo website (tidak ter-commit):
 ## 13. Masalah yang diketahui / utang teknis
 
 1. ~~**Halaman hand-tuned tidak menegakkan `status`/`featured`.**~~ **Selesai** — kelima halaman brand kini memakai `BrandPageView` dengan gate yang sama seperti `[slug]`.
-2. **Nomor telepon ada di dua dokumen CMS** (`contactInfo.whatsapp[]` untuk halaman Contact, `world.whatsapp` untuk FIND US) ditambah fallback kode. Satu perubahan menyentuh dua tempat di Studio.
+2. ~~**Nomor telepon ada di dua dokumen CMS** (`contactInfo.whatsapp[]` untuk halaman Contact, `world.whatsapp` untuk FIND US) ditambah fallback kode. Satu perubahan menyentuh dua tempat di Studio.~~ **Selesai 7 Desember 2026** — nomor, alamat, dan jam hanya ada di field lokasi dokumen `world`; `contactInfo` menjadi arsip dan tidak lagi dibuka dari sidebar.
 3. **Dua sumber data brand:** `/brands` pakai `getBrandCards()`, Header/Footer pakai `getBrandNav()`. Fallback keduanya berbeda, jadi saat CMS down daftar bisa tidak sinkron.
-4. ~~**Field mati**: `world.categories` masih ada di schema.~~ **Sudah dihapus 19/10.** Refactor **26/11** menghapus `sections`, `theme`, dan `heroIntro`; `menuPanels` dipindah ke top-level dan sekarang dirender. Tidak ada lagi field brand yang tampil di Studio tetapi tidak dipakai halaman.
+4. ~~**Field mati**: `world.categories` masih ada di schema.~~ **Sudah dihapus 19/10.** Refactor **26/11** menghapus `sections`, `theme`, dan `heroIntro`; `menuPanels` dipindah ke top-level dan sekarang dirender. Sisa datanya (`categories`, `sections`, `menuPanels[].layout`) dibersihkan dari production 7 Desember 2026, jadi tidak ada lagi field brand yang tampil di Studio tetapi tidak dipakai halaman.
 5. **Header preload gambar** (`Header.js`) hanya mencakup Samsara/Svarga/Acasa; Outpace/Grove tidak di-preload. Daftar gambarnya hardcoded dan menduplikasi galeri CMS.
 6. ~~**Watcher dev** (`instrumentation.js`) bisa menulis ke production saat `next dev` boot.~~ **22/10 watcher-nya dihapus; 25/10 `sync-hardcode-to-cms.mjs` dihapus.** Tidak ada lagi jalur kode → CMS. (lihat §11).
 7. ~~**Belum ada test otomatis yang berjalan di CI.**~~ **Selesai 24/10** — `ci.yml` menjalankan lint, audit produksi, dan build; `smoke.yml` harian; `uptime.yml` membaca sitemap. **`npm run smoke`** tetap bisa manual (77 produksi / 78 preview). Backup **tidak lagi terjadwal** — dijalankan atas permintaan.
@@ -379,15 +379,15 @@ File `.env.local` di repo website (tidak ter-commit):
 
 **Sebelum:**
 - [ ] Tentukan: ini konten CMS atau kode hardcoded? (lihat §7)
-- [ ] Kalau data: apakah ada di lebih dari satu tempat? (nomor WA, alamat)
+- [ ] Kalau data lokasi: cukup di grup **7 - Location & Map** dokumen brand; jangan menyimpan nomor/alamat di tempat lain
 
 **Saat mengubah kode:**
 - [ ] Ubah file, `npm run lint` (0 error), `npm run build` (sukses)
 - [ ] Pastikan tidak mengubah tampilan/konsistensi di luar yang diminta
 
 **Saat mengubah CMS:**
-- [ ] Pastikan `display` dan `phone` konsisten (WA)
-- [ ] Pastikan `status`/`featured` sesuai maksud
+- [ ] `city` terisi bila `address` atau `whatsapp` diisi
+- [ ] `status`/`featured` sesuai maksud
 - [ ] Jangan mengosongkan field yang fallback-nya tidak diinginkan
 
 **Setelah:**
@@ -419,8 +419,8 @@ website/
   scripts/                     skrip sinkronisasi & utilitas
 
 studio/
-  schemaTypes/                 world, event, career, careerPage, contactInfo,
-                               carouselImage, brandNav, index
+  schemaTypes/                 world, event, career, careerPage, carouselImage,
+                               brandNav, index (contactInfo = arsip, tanpa nav)
   sanity.config.ts             konfigurasi Studio
   sanity.cli.ts                projectId, dataset, studioHost=samsaragroup
 ```

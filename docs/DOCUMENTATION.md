@@ -171,9 +171,11 @@ Karena redirect ini meredam kesalahan, **status HTTP tidak membuktikan tidak ada
 studio/
 ├── schemaTypes/
 │   ├── index.ts                   daftar tipe yang didaftarkan
-│   ├── world.ts                   dokumen brand (paling besar, 9 grup)
+│   ├── world.ts                   dokumen brand (10 grup)
+│   ├── homePage.ts aboutPage.ts eventsPage.ts
 │   ├── event.ts  career.ts  careerPage.ts
-│   ├── contactInfo.ts  carouselImage.ts  brandNav.ts
+│   ├── contactInfo.ts             arsip (tanpa menu)
+│   ├── carouselImage.ts  brandNav.ts
 ├── components/SuggestionTextInput.tsx   input teks dengan saran
 ├── sanity.config.ts               projectId, dataset, struktur "Content by Page", template
 ├── sanity.cli.ts                  studioHost: samsaragroup
@@ -447,7 +449,7 @@ Grup: **Hero** (`eyebrow`, `title`, `intro`), **Listings** (`showBrandStrip`, `p
 
 `whatsapp[]` (`label`, `city`, `display`, `phone`), `addresses[]` (`label`, `address`), `hours` (string).
 
-> **Legacy sejak 7 Desember 2026.** Halaman `/contact` sekarang membaca field lokasi di dokumen `world`; `contactInfo` hanya disimpan sebagai arsip dan tidak lagi memengaruhi website. Untuk mengubah nomor, alamat, atau jam, edit grup **7 - Location & Map** pada dokumen brand.
+> **Legacy sejak 7 Desember 2026.** Halaman `/contact` sekarang membaca field lokasi di dokumen `world`; `contactInfo` hanya disimpan sebagai arsip, tidak dibuka dari sidebar Studio, dan tidak lagi memengaruhi website. Untuk mengubah nomor, alamat, atau jam, edit grup **7 - Location & Map** pada dokumen brand.
 
 ### 7.6 `carouselImage` — marquee homepage
 
@@ -741,11 +743,11 @@ Semua read-only dan tanpa secret. `ci.yml` memakai Node dari `.nvmrc`. `client.t
 
 **F. Ganti gambar hero brand** → Studio → dokumen brand → **Gallery**; urutan mengikuti Studio. Kalau galeri kosong, halaman jatuh ke foto lokal di `src/lib/brand-pages.js`.
 
-**G. Ganti menu brand** → Studio → dokumen brand → tab **4 - Sections** → section **Menu** → panel. Satu panel = satu halaman. 1 halaman tampil tunggal, 2 kiri–kanan, 3+ jadi page turner.
+**G. Ganti menu brand** → Studio → dokumen brand → grup **6 - Menu** → **Menu Panels**. Satu panel = satu halaman; 1 panel tampil tunggal, 2+ menjadi flipbook (gaya bisa dipaksa lewat **Menu Style**).
 
 **H. Ubah foto kolom kanan brand** → Studio → dokumen brand → field **Image** (rasio ideal 4:5). Dulu Acasa memakai file lokal `open-hour-acasa.webp`; sekarang kelimanya lewat CMS.
 
-**I. Ganti koordinat peta** → Studio → dokumen brand → tab **4 - Sections** → section **Map** → `mapLat` / `mapLng` / `mapZoom`. Kelima brand sudah punya section ini.
+**I. Ganti koordinat peta** → Studio → dokumen brand → grup **7 - Location & Map** → **Map Latitude** / **Map Longitude** / **Map Zoom**. Kelima brand sudah punya koordinat.
 
 **J. Ubah pengelompokan dropdown BRANDS** → Studio → **BRANDS Dropdown** (`brandNav`).
 
@@ -878,7 +880,7 @@ Workflow: `website/.github/workflows/uptime.yml` (GitHub Actions).
 1. ~~**Halaman hand-tuned tidak menegakkan `status`/`featured`** (§8.1).~~ **Selesai 18/10** — kelima halaman statis kini memanggil `notFound()` bila dokumennya ada dan berstatus draft/archived/not-featured. Bila dokumennya tidak ada sama sekali (CMS mati), halaman tetap tampil dari salinan bawaan.
 2. ~~**Nomor telepon tersebar di dua dokumen CMS** — `contactInfo.whatsapp[]` untuk halaman Contact, `world.whatsapp` untuk blok FIND US tiap brand — ditambah fallback di `contact/page.js` dan `src/lib/brand-pages.js`.~~ **Selesai 7 Desember 2026**: nomor, alamat, jam, dan koordinat kini menjadi field lokasi di dokumen `world` (satu dokumen = satu lokasi); `contactInfo` menjadi arsip legacy.
 3. **Dua sumber data brand:** `/brands` dan homepage pakai `getBrandCards()`, Header/Footer pakai `getBrandNav()`; fallback keduanya berbeda, jadi saat CMS down daftar bisa tidak sinkron.
-4. ~~**`world.categories`** ada di schema tetapi tidak diproyeksikan/dibaca.~~ **Sudah dihapus dari schema (19/10)** — bersama `sections[].image`, `sections[].features[].image`, dan `world.menuPanels`; keempatnya tidak pernah dibaca website.
+4. ~~**`world.categories`** ada di schema tetapi tidak diproyeksikan/dibaca.~~ **Sudah dihapus dari schema (19/10)**, bersama `sections[].image` dan `sections[].features[].image`. Catatan: `menuPanels` sempat dihapus lalu dikembalikan 26/11 sebagai field top-level yang dirender. Sisa data legacy (`categories`, `sections`, `menuPanels[].layout`) dibersihkan dari production 7 Desember 2026.
 5. **Header preload gambar** (`Header.js`) hanya mencakup Samsara/Svarga/Acasa; Outpace/Grove tidak di-preload, dan daftarnya hardcoded (menduplikasi galeri CMS).
 6. **`TextClipReveal` tidak punya logika** — hanya `<div>` passthrough.
 7. ~~**Hero Samsara masih gambar lokal** (`public/ASSETS-SAMSARA/ambience/*.webp`, 12 berkas ≈ 3 MB) yang tidak bisa di-resize lewat Sanity (§9.4).~~ **Selesai 22/10** — `/samsara` kini membaca `world.gallery` seperti empat brand lain; 12 gambar lokal hanya fallback saat galeri CMS kosong.
@@ -903,7 +905,7 @@ Workflow: `website/.github/workflows/uptime.yml` (GitHub Actions).
 - [ ] Tidak mengubah tampilan/konsistensi di luar yang diminta
 
 **Saat mengubah CMS**
-- [ ] `display` dan `phone` konsisten (WhatsApp)
+- [ ] `city` terisi bila `address` atau `whatsapp` diisi
 - [ ] `status`/`featured` sesuai maksud
 - [ ] Tidak mengosongkan field yang fallback-nya tidak diinginkan
 
@@ -924,9 +926,9 @@ Semuanya sudah diperbaiki dan diverifikasi pada situs live.
 |---|---|---|
 | ~~`scripts/sync-hardcode-to-cms.mjs`~~ **Dihapus 25/10** | menimpa `world.gallery`, `world.image`, dan `carouselImage(placement=home)` dengan nilai hardcode **di dataset produksi**, setiap `npm run dev` | **Tidak berlaku** — skrip dihapus; Studio adalah sumber kebenaran |
 | `status` / `featured` | hanya berlaku di template `[slug]`; 5 halaman brand statis mengabaikannya | berlaku di kelima halaman statis juga (`notFound()`); bila dokumennya tidak ada, halaman tetap tampil dari fallback-nya |
-| `sections[].image`, `sections[].features[].image`, `world.menuPanels`, `world.categories` | ada di form, tidak pernah dibaca website (12 gambar feature card sudah terlanjur diunggah) | **dihapus dari schema**. Data lamanya tetap ada di dataset, hanya tidak lagi bisa diisi |
+| `sections[].image`, `sections[].features[].image`, `world.categories` | ada di form, tidak pernah dibaca website (12 gambar feature card sudah terlanjur diunggah) | **dihapus dari schema**. `menuPanels` dikembalikan 26/11 sebagai field top-level. Sisa data legacy dibersihkan 7/12 |
 | `event` | tidak ada cara menyembunyikan tanpa menghapus | punya `status` (active/draft/archived); dikosongkan = dianggap active, jadi event lama tetap tayang |
-| `brandNav`, `contactInfo`, `careerPage` | di-query `[0]` tanpa urutan — dua dokumen berarti pemenangnya acak | di-query lewat ID tetap: `brandNav`, `contactInfo`, `careerPage`; dibuka sebagai satu dokumen di Studio |
+| `brandNav`, `contactInfo`, `careerPage` | di-query `[0]` tanpa urutan — dua dokumen berarti pemenangnya acak | di-query lewat ID tetap: `brandNav`, `contactInfo`, `careerPage`. `brandNav` dan `careerPage` dibuka sebagai satu dokumen; `contactInfo` menjadi arsip tanpa menu sejak 7/12 |
 | `noIndex` | halaman menyuruh Google `noindex`, tetapi sitemap tetap mencantumkan URL-nya | sitemap menyaring brand yang ber-`noIndex` |
 | `/sitemap.xml` | di-cache tepi (Static, Expire 1y) — brand baru tidak muncul sampai deploy ulang | dirender per permintaan (ditandai `ƒ`), ikut CMS dalam ~60 detik |
 

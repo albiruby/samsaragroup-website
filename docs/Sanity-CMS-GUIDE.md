@@ -30,7 +30,7 @@ D:\Project Website Samsara Group\
 │       ├── world.ts         ← BRAND. File ini yang paling sering dipakai.
 │       ├── brandNav.ts      ← Isi dropdown BRANDS di semua halaman
 │       ├── event.ts         ← Event di /events
-│       ├── contactInfo.ts   ← Data di /contact
+│       ├── contactInfo.ts   ← arsip, tidak dibuka & tidak dipakai
 │       ├── carouselImage.ts ← Marquee gambar homepage
 │       ├── career.ts        ← Lowongan di /career
 │       ├── careerPage.ts    ← Teks halaman /career
@@ -60,14 +60,19 @@ Sidebar disusun per halaman website, jadi jelas konten mana milik halaman mana:
 
 ```
 Content by Page
-├── Home Page — Rolling Gallery           → /
-├── Brands & Brand Pages — World          → /samsara, /svarga, dst
-├── Header Menu — BRANDS Dropdown          → nav di semua halaman
-├── Events Page — Event                   → /events
-├── Career Page — Career                  → /career (daftar lowongan)
-├── Career Page — teks halaman            → /career (hero, SEO)
-└── Contact Page — Contact Info           → /contact
+├── Home Page — Hero, About Us, Our Brands   → /
+├── Home Page — Rolling Gallery              → /
+├── About Page — Hero, Vision, Philosophy    → /about
+├── Brands & Brand Pages — World             → /samsara, /svarga, dst
+├── Header Menu — BRANDS Dropdown            → nav di semua halaman
+├── Events Page — Event                      → /events
+├── Events Page — Teks Halaman               → /events
+├── Career Page — Career                     → /career (daftar lowongan)
+└── Career Page — teks halaman               → /career (hero, SEO)
 ```
+
+Contact tidak punya menu sendiri: kartu `/contact` dibaca dari grup
+**7 - Location & Map** pada tiap dokumen brand. `contactInfo` lama hanya arsip.
 
 ### Alur data: dari CMS ke halaman
 
@@ -316,9 +321,9 @@ tanpa jarak kosong. Alamat tetap tampil sendiri.
 Nomor yang tampil di blok **FIND US** halaman brand, tepat di bawah alamat.
 Tulis seperti yang ingin dibaca pengunjung: `0812-3456-7890` atau `+62 812-3456-7890`.
 
-Field ini **berbeda** dari Contact Info: Contact Info menggerakkan halaman `/contact`,
-field ini menggerakkan halaman brand. Kosongkan kalau brand belum punya nomor —
-baris WhatsApp tidak akan ditampilkan.
+Field ini adalah **satu-satunya sumber nomor**: nilainya menggerakkan halaman
+brand dan kartu `/contact`. Kosongkan kalau brand belum punya nomor — baris
+WhatsApp tidak akan ditampilkan di keduanya.
 
 #### Instagram URL
 
@@ -763,16 +768,18 @@ paling akhir.
 
 ### Event
 
-Untuk `/events`. Field: `title`, `slug`, `category`, `date`, `time`,
-`location`, `capacity`, `entry`, `description`, `image`, `featured`, `link`.
+Untuk `/events`. Field: `title`, `category`, `date`, `time`, `location`,
+`capacity`, `entry`, `description`, `image`, `link`, `status`
+(`active`/`draft`/`archived`; kosong = active).
 
-`category` pilihan: Music & Listening, Dining & Terroir, Leisure & Community,
-Workshop & Craft.
+`category` bisa dipilih dari saran Music & Listening, Dining & Terroir,
+Leisure & Community, Workshop & Craft, atau diketik bebas.
 
-### Contact Info
+### Contact Info — arsip
 
-Hanya 1 dokumen. Isi WhatsApp (label, kota, nomor yang tampil), alamat, jam
-buka.
+Tidak dibuka dari sidebar dan tidak dibaca website sejak 7 Desember 2026.
+Nomor, alamat, dan jam untuk `/contact` ada di grup **7 - Location & Map**
+tiap dokumen brand.
 
 ### Carousel Image
 
@@ -903,7 +910,7 @@ Di Growth jadi pay-as-you-go ($0.30/GB bandwidth, $1 per 250k API CDN request).
 
 ### Kapan perlu upgrade
 
-- **Isi `contactInfo` jadi lebih detail** (alamat lengkap, nomor banyak) →
+- **Data lokasi brand makin lengkap** (alamat lengkap, nomor banyak) →
   private dataset jadi prioritas, karena sekarang semuanya bisa di-scrape
 - **Trafik naik / asset bertambah** → overage Growth lebih aman daripada
   diblokir

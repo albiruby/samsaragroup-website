@@ -52,7 +52,7 @@ Dokumen ini untuk orang atau agency yang mengambil alih website. Baca juga:
 - Tidak ada backend, login, form, atau database sendiri. Kontak memakai WhatsApp dan Google Form.
 - Outpace & Grove **sudah terindeks** (sejak 14/11) meskipun kontennya belum lengkap: menu masih placeholder, alamat/logo/jam menyusul.
 - Repo website dan studio **publik**; jangan pernah commit arsip Sanity, token, atau dokumen pribadi.
-- **Isi `docs/` ikut terbaca publik.** Jangan menaruh nomor atau alamat asli, nama orang, kredensial, atau perintah siap-salin (mis. contoh `curl`) di dalamnya. Rujuk ke Studio (**Contact Info**) atau dokumentasi resmi sebagai gantinya, dan pakai angka yang jelas palsu untuk contoh format. Berlaku juga untuk riwayat lama: rapikan saat dokumen itu disentuh.
+- **Isi `docs/` ikut terbaca publik.** Jangan menaruh nomor atau alamat asli, nama orang, kredensial, atau perintah siap-salin (mis. contoh `curl`) di dalamnya. Rujuk ke Studio (**World → 7 - Location & Map**) atau dokumentasi resmi sebagai gantinya, dan pakai angka yang jelas palsu untuk contoh format. Berlaku juga untuk riwayat lama: rapikan saat dokumen itu disentuh.
 
 ---
 
@@ -62,16 +62,16 @@ Semua lewat **Studio → Brands & Brand Pages — World → pilih brand**. Tidak
 
 | Yang ingin diubah | Field |
 |---|---|
-| Logo besar di atas | **Logo** |
-| Kalimat di bawah logo | **Tagline** |
-| Paragraf pembuka | tab **4 - Sections** → section **Text** → Body |
-| Judul + isi tabel | section **Specs** → Heading + Specifications |
-| Menu | section **Menu** → panel (1 panel = 1 halaman) |
-| Peta | section **Map** → Latitude / Longitude / Zoom |
-| Alamat & jam buka | tab **6 - Location & Map** |
-| Nomor WhatsApp | tab **7 - Contact & Links** → WhatsApp Number |
-| Tombol | tab **7 - Contact & Links** → Action Buttons |
-| Foto utama & galeri | **Image** dan **Gallery** |
+| Logo besar di atas | **Brand Logo** (grup **2 - Listing & Navigation**) |
+| Kalimat di bawah logo | **Tagline** (grup **2 - Listing & Navigation**) |
+| Paragraf pembuka | grup **4 - Intro & Specifications** → **Intro Paragraph** |
+| Judul + isi tabel | grup **4 - Intro & Specifications** → **Specifications Heading** + **Specifications** |
+| Menu | grup **6 - Menu** → **Menu Panels** (1 panel = 1 halaman; gaya di **Menu Style**) |
+| Peta | grup **7 - Location & Map** → Latitude / Longitude / Zoom |
+| Alamat & jam buka | grup **7 - Location & Map** → Address / Opening Hours |
+| Nomor WhatsApp | grup **7 - Location & Map** → WhatsApp Number |
+| Tombol | grup **8 - Contact & Links** → Action Buttons |
+| Foto utama & galeri | **Card Image** (grup 2) dan **Gallery** (grup 3 - Hero) |
 
 ---
 
