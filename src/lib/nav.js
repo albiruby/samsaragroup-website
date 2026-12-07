@@ -15,14 +15,16 @@ export const nav = {
 /** Mobile order: HOME, BRANDS (accordion), EVENTS, CAREER, ABOUT, CONTACT. */
 export const mobileNav = [nav.home, nav.brands, nav.events, nav.career, nav.about, nav.contact];
 
-/** Footer columns other than the dynamic BRANDS list. */
+/**
+ * Footer navigation other than the dynamic BRANDS list. CONNECT and EXPLORE were
+ * merged: together they held four short links, and splitting them across two
+ * columns left most of the footer empty.
+ */
 export const footerNav = {
-  connect: [
-    { label: "General Inquiry", href: "/contact" },
-    { label: "Events", href: "/events" },
-  ],
   explore: [
     { label: "About", href: "/about" },
+    { label: "Events", href: "/events" },
     { label: "Career", href: "/career" },
+    { label: "Contact", href: "/contact" },
   ],
 };

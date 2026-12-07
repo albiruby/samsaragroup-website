@@ -344,7 +344,7 @@ Di `src/components/` (±30 file).
 |---|---|
 | `Header.js` | header + nav desktop + dropdown BRANDS (buka saat hover) + tombol hamburger (`aria-label="Open menu"`) |
 | `MobileMenu.js` | overlay menu layar kecil |
-| `Footer.js` | kolom **CONNECT** (General Inquiry, Events), **EXPLORE** (About, Career), **BRANDS** + marquee logo |
+| `Footer.js` | directory dua baris — **EXPLORE** (About, Events, Career, Contact) rata kiri, **BRANDS** (5 brand + All brands) rata kanan di desktop, rata kiri di mobile — + marquee logo |
 | `BackToTop.js`, `ScrollProgressBar.js` | kontrol scroll |
 | `Preloader.js` | preloader sesi (flag `sessionStorage["samsara-preloaded"]`) |
 | `CustomCursor.js` | kursor kustom |
