@@ -188,15 +188,21 @@ if (cms && html["/career"]) {
 if (cms && html["/contact"]) {
   // Structural only: one row per public world with a location. Phone numbers are
   // editorial and change legitimately, so the check must not pin their values.
-  const worlds = await sanity('*[_type=="world" && status=="active" && featured != false && (defined(address) || defined(whatsapp))]{address, whatsapp}');
+  const worlds = await sanity('*[_type=="world" && status=="active" && featured != false] | order(order asc, name asc){address, whatsapp}');
   const lokasi = (worlds || []).filter((w) => w?.address || w?.whatsapp);
-  const denganWa = lokasi.filter((w) => w?.whatsapp).length;
+  const halamanPertama = lokasi.slice(0, 5);
+  const denganWa = halamanPertama.filter((w) => w?.whatsapp).length;
   // Match rendered <li> tags only: the RSC payload repeats the attribute in JSON.
   const baris = (html["/contact"].match(/<li[^>]*data-location-row/g) || []).length;
   const tautanWa = (html["/contact"].match(/<a[^>]+href="https:\/\/wa\.me\//g) || []).length;
+  const adaSearch = html["/contact"].includes('id="contact-search"');
+  const adaPager = html["/contact"].includes("data-contact-pagination");
+  const harusnyaPager = lokasi.length > 5;
   hasil(lokasi.length >= 3, "  world: lokasi publik terisi", `${lokasi.length} lokasi`);
-  hasil(baris === lokasi.length, "  /contact: jumlah baris = lokasi publik", `${baris} baris vs ${lokasi.length} lokasi`);
-  hasil(tautanWa === denganWa, "  /contact: jumlah tautan WA = lokasi ber-WhatsApp", `${tautanWa} tautan vs ${denganWa} lokasi`);
+  hasil(baris === Math.min(lokasi.length, 5), "  /contact: baris halaman pertama = maksimal 5 lokasi", `${baris} baris vs ${Math.min(lokasi.length, 5)}`);
+  hasil(tautanWa === denganWa, "  /contact: tautan WA halaman pertama sesuai data", `${tautanWa} tautan vs ${denganWa} lokasi`);
+  hasil(adaSearch, "  /contact: kolom search tersedia", adaSearch ? "ada" : "tidak ada");
+  hasil(adaPager === harusnyaPager, "  /contact: pager hanya muncul jika > 5 lokasi", `${adaPager ? "ada" : "tidak ada"} vs ${harusnyaPager ? "harus ada" : "tidak perlu"}`);
 }
 
 // ---------------------------------------------------------------- summary

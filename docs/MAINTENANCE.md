@@ -160,7 +160,7 @@ sekaligus membuang `categories` dan `menuPanels[].layout`.
 - `getEvents()` — semua dokumen event, urut `date` desc.
 
 ### Contact `/contact`
-- Field lokasi di dokumen `world` (`city`, `locationLabel`, `address`, `whatsapp`, `hours`) + fallback di `src/lib/locations.js`. Satu baris = satu world; baris dikelompokkan per kota tanpa filter. `contactInfo` lama tidak dipakai.
+- Field lokasi di dokumen `world` (`city`, `locationLabel`, `address`, `whatsapp`, `hours`) + fallback di `src/lib/locations.js`. Satu baris = satu world; baris dikelompokkan per kota tanpa filter. Search ada di atas daftar; 5 baris per halaman dan pager next/prev muncul otomatis jika lokasi lebih dari 5. `contactInfo` lama tidak dipakai.
 
 ### Halaman brand (Samsara / Svarga / Acasa / Outpace / Grove)
 Semua memakai `BrandPageView`. Sumber tiap bagian:

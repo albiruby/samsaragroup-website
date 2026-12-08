@@ -193,6 +193,10 @@
 .logo-marquee-repeat { display: flex; align-items: center; gap: 4rem; }
 .logo-marquee-item { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 
+/* Search inputs use one custom clear control, not the browser's extra button. */
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+
 /* Footer marquee: fade the clipped edges instead of cutting a logo in half. */
 .logo-marquee-fade {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);

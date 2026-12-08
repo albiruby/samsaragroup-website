@@ -73,6 +73,9 @@ Content by Page
 
 Contact tidak punya menu sendiri: daftar `/contact` dibaca dari grup
 **7 - Location & Map** pada tiap dokumen brand. `contactInfo` lama hanya arsip.
+Halaman menampilkan 5 lokasi per halaman dengan search di atas dan panah
+next/prev di bawah; pager otomatis muncul saat lokasi lebih dari 5. Menambah
+lokasi di CMS tidak perlu mengubah kode.
 
 ### Alur data: dari CMS ke halaman
 
