@@ -85,7 +85,9 @@ export function locationForWorld(world, config) {
     address,
     whatsappDisplay: display,
     whatsappNumber: normalizePhone(display),
-    hours: hours.length ? hours : DEFAULT_HOURS,
+    // A real world owns its hours: never invent opening times for a new
+    // location. DEFAULT_HOURS is only for the offline brand-config fallback.
+    hours: hours.length ? hours : world ? [] : DEFAULT_HOURS,
     coords,
     mapZoom,
   };
@@ -95,6 +97,29 @@ export function locationsFromWorlds(worlds) {
   return (worlds || [])
     .map((world) => locationForWorld(world, BRAND_PAGES[slugOf(world)]))
     .filter(Boolean);
+}
+
+/**
+ * Directory groups, in first-seen order. The contact page uses one heading per
+ * city instead of a filter, so a new branch only needs a `city` value.
+ */
+export function groupLocationsByCity(locations) {
+  const groups = new Map();
+  for (const location of locations || []) {
+    const city = (location.city || location.label || "").trim() || "Other";
+    const key = city.toLowerCase();
+    if (!groups.has(key)) groups.set(key, { key, city, locations: [] });
+    groups.get(key).locations.push(location);
+  }
+  return [...groups.values()];
+}
+
+/** One compact line for hours: "Mon–Sat: 09:00–18:00 · Sun: By appointment". */
+export function formatHours(hours) {
+  return (hours || [])
+    .filter((row) => row?.label && row?.value)
+    .map((row) => `${row.label}: ${row.value}`)
+    .join(" · ");
 }
 
 /**

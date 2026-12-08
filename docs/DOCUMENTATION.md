@@ -293,7 +293,7 @@ Poin teknis:
 | `/grove` | `app/grove/page.js` → `BrandPageView` | idem |
 | `/events` | `app/events/page.js` | `getEvents()` — semua event, urut `date` desc |
 | `/career` | `app/career/page.js` | `getCareerPage()` + `getCareers()` (status `active`) |
-| `/contact` | `app/contact/page.js` | `getContactWorlds()` → satu kartu per `world`; fallback 3 lokasi saat CMS mati |
+| `/contact` | `app/contact/page.js` | `getContactWorlds()` → satu baris per `world`, dikelompokkan per kota; fallback 3 lokasi saat CMS mati |
 | `/[slug]` | `app/[slug]/page.js` | dokumen `world` penuh — **brand baru** |
 | `/sitemap.xml` | `app/sitemap.js` | `getBrandCards()` + daftar statis |
 | `/robots.txt` | `app/robots.js` | statis |
@@ -415,7 +415,7 @@ dan `heroIntro`; `menuPanels` sekarang field top-level dan benar-benar dirender.
 Catatan tipe masuk:
 
 - `hours[]` = baris `{ label, value }`, **milik satu lokasi, bukan per hari**. Contoh: `Weekdays` / `10:00 - 22:00`, `Weekend` / `09:00 - 01:00`.
-- `city`, `locationLabel`, `address`, `whatsapp`, `hours[]`, `mapLat/Lng/Zoom` = lokasi dokumen itu sendiri. Satu dokumen = satu lokasi. `/contact` menampilkan satu kartu per dokumen; halaman brand memakai lokasi yang sama untuk FIND US.
+- `city`, `locationLabel`, `address`, `whatsapp`, `hours[]`, `mapLat/Lng/Zoom` = lokasi dokumen itu sendiri. Satu dokumen = satu lokasi. `/contact` menampilkan satu baris per dokumen, dikelompokkan per kota tanpa filter; halaman brand memakai lokasi yang sama untuk FIND US.
 - Cabang di kota lain = dokumen `world` baru dengan slug sendiri, mis. `samsara-jakarta`. Jangan menaruh dua lokasi dalam satu dokumen.
 - `ctas[].kind` pilihan di Studio kini hanya tiga: `reservation`, `roomrate`, `instagram`. Kind `menu`, `location`, `career`, `links` sudah dibuang dari schema (lihat §8.2).
 - `status`: `active` (tampil) / `draft` (404, hanya Studio) / `archived` (404, disimpan sebagai arsip). Default `active`.

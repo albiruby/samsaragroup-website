@@ -186,13 +186,16 @@ if (cms && html["/career"]) {
 }
 
 if (cms && html["/contact"]) {
-  // Structural only: one card per public world with a location. Phone numbers are
+  // Structural only: one row per public world with a location. Phone numbers are
   // editorial and change legitimately, so the check must not pin their values.
   const worlds = await sanity('*[_type=="world" && status=="active" && featured != false && (defined(address) || defined(whatsapp))]{address, whatsapp}');
   const lokasi = (worlds || []).filter((w) => w?.address || w?.whatsapp);
   const denganWa = lokasi.filter((w) => w?.whatsapp).length;
+  // Match rendered <li> tags only: the RSC payload repeats the attribute in JSON.
+  const baris = (html["/contact"].match(/<li[^>]*data-location-row/g) || []).length;
   const tautanWa = (html["/contact"].match(/<a[^>]+href="https:\/\/wa\.me\//g) || []).length;
   hasil(lokasi.length >= 3, "  world: lokasi publik terisi", `${lokasi.length} lokasi`);
+  hasil(baris === lokasi.length, "  /contact: jumlah baris = lokasi publik", `${baris} baris vs ${lokasi.length} lokasi`);
   hasil(tautanWa === denganWa, "  /contact: jumlah tautan WA = lokasi ber-WhatsApp", `${tautanWa} tautan vs ${denganWa} lokasi`);
 }
 

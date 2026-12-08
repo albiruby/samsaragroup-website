@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { BRAND_PAGES } from "../src/lib/brand-pages.js";
 import {
   contactFallbackLocations,
+  formatHours,
+  groupLocationsByCity,
   locationForWorld,
   locationsFromWorlds,
   mapsHref,
@@ -154,4 +156,48 @@ test("contact fallback keeps the three established locations for an outage", () 
     ["Bogor", "Sukabumi", "Bogor"]
   );
   assert.ok(locations.every((location) => location.hours.length === 2));
+});
+
+test("a real world with no hours does not inherit the offline default", () => {
+  const location = locationForWorld({
+    _id: "world-loka",
+    name: "Loka",
+    slug: "loka",
+    city: "Jakarta",
+    address: "Jl. Contoh No.1",
+  });
+
+  assert.deepEqual(location.hours, []);
+  assert.equal(formatHours(location.hours), "");
+});
+
+test("groupLocationsByCity keeps first-seen order and joins the same city", () => {
+  const groups = groupLocationsByCity([
+    { id: "samsara", brand: "Samsara", city: "Bogor" },
+    { id: "svarga", brand: "Svarga", city: "Sukabumi" },
+    { id: "acasa", brand: "Acasa", city: "Bogor" },
+    { id: "loka", brand: "Loka", city: "", label: "Ciawi" },
+  ]);
+
+  assert.deepEqual(
+    groups.map((group) => group.city),
+    ["Bogor", "Sukabumi", "Ciawi"]
+  );
+  assert.equal(groups[0].locations.length, 2);
+  assert.deepEqual(
+    groups[0].locations.map((location) => location.brand),
+    ["Samsara", "Acasa"]
+  );
+});
+
+test("formatHours joins complete rows and skips empty ones", () => {
+  assert.equal(
+    formatHours([
+      { label: "Mon–Sat", value: "09:00–18:00" },
+      { label: "Sun", value: "By appointment" },
+    ]),
+    "Mon–Sat: 09:00–18:00 · Sun: By appointment"
+  );
+  assert.equal(formatHours([{ label: "", value: "09:00" }, null]), "");
+  assert.equal(formatHours([]), "");
 });

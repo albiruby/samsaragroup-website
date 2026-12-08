@@ -71,7 +71,7 @@ Content by Page
 └── Career Page — teks halaman               → /career (hero, SEO)
 ```
 
-Contact tidak punya menu sendiri: kartu `/contact` dibaca dari grup
+Contact tidak punya menu sendiri: daftar `/contact` dibaca dari grup
 **7 - Location & Map** pada tiap dokumen brand. `contactInfo` lama hanya arsip.
 
 ### Alur data: dari CMS ke halaman
@@ -322,7 +322,7 @@ Nomor yang tampil di blok **FIND US** halaman brand, tepat di bawah alamat.
 Tulis seperti yang ingin dibaca pengunjung: `0812-3456-7890` atau `+62 812-3456-7890`.
 
 Field ini adalah **satu-satunya sumber nomor**: nilainya menggerakkan halaman
-brand dan kartu `/contact`. Kosongkan kalau brand belum punya nomor — baris
+brand dan baris `/contact`. Kosongkan kalau brand belum punya nomor — baris
 WhatsApp tidak akan ditampilkan di keduanya.
 
 #### Instagram URL

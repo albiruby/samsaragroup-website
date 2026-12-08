@@ -160,7 +160,7 @@ sekaligus membuang `categories` dan `menuPanels[].layout`.
 - `getEvents()` — semua dokumen event, urut `date` desc.
 
 ### Contact `/contact`
-- Field lokasi di dokumen `world` (`city`, `locationLabel`, `address`, `whatsapp`, `hours`) + fallback di `src/lib/locations.js`. Satu kartu = satu world. `contactInfo` lama tidak dipakai.
+- Field lokasi di dokumen `world` (`city`, `locationLabel`, `address`, `whatsapp`, `hours`) + fallback di `src/lib/locations.js`. Satu baris = satu world; baris dikelompokkan per kota tanpa filter. `contactInfo` lama tidak dipakai.
 
 ### Halaman brand (Samsara / Svarga / Acasa / Outpace / Grove)
 Semua memakai `BrandPageView`. Sumber tiap bagian:
@@ -195,7 +195,7 @@ belum masuk BRANDS Dropdown otomatis dapat baris sendiri di header.
 
 ### A. Ganti nomor WhatsApp
 - Studio → dokumen brand → grup **7 - Location & Map** → **WhatsApp Number**.
-> Satu sumber: field ini menggerakkan kartu `/contact` dan blok FIND US halaman brand. Nomor tidak ada di kode.
+> Satu sumber: field ini menggerakkan baris `/contact` dan blok FIND US halaman brand. Nomor tidak ada di kode.
 
 ### B. Ubah alamat
 - Studio → dokumen brand → grup **7 - Location & Map** → **Address**. Kosong → baris alamat tidak ditampilkan di Contact maupun FIND US.
