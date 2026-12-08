@@ -112,7 +112,7 @@ export default function ContactDirectory({ locations = [] }) {
             spellCheck="false"
             enterKeyHint="search"
             aria-controls="contact-results"
-            className="search-input h-11 w-full border border-outline-variant bg-surface pl-10 pr-10 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/70 focus:border-on-surface focus:outline-none"
+            className="search-input h-11 w-full border border-outline-variant bg-surface pl-10 pr-10 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
           />
           {query ? (
             <button
