@@ -347,8 +347,8 @@ Di `src/components/` (±30 file).
 |---|---|
 | `Header.js` | header + nav desktop + dropdown BRANDS (buka saat hover) + tombol hamburger (`aria-label="Open menu"`) |
 | `MobileMenu.js` | overlay menu layar kecil |
-| `Footer.js` | directory dua baris — **EXPLORE** (About, Events, Career, Contact) rata kiri, **BRANDS** (5 brand + All brands) rata kanan di desktop, rata kiri di mobile — + marquee logo |
-| `BackToTop.js`, `ScrollProgressBar.js` | kontrol scroll |
+| `Footer.js` | baris kompak — tagline + nav About/Brands/Events/Career/Contact, marquee logo, lalu legal + Instagram + back-to-top |
+| `ScrollProgressBar.js` | indikator progres scroll |
 | `Preloader.js` | preloader sesi (flag `sessionStorage["samsara-preloaded"]`) |
 | `CustomCursor.js` | kursor kustom |
 
@@ -955,7 +955,7 @@ Semuanya sudah diperbaiki dan diverifikasi pada situs live.
 
 ## 19. Menambah brand baru — perubahan paling berdampak
 
-Menambah brand cukup lewat CMS. Yang **otomatis** menyesuaikan: halaman `/<slug>` (template dinamis), kartu di `/brands`, daftar brand di footer, logo di marquee footer dan strip Career, baris sementara di dropdown header, dan `sitemap.xml`. Marquee mengulang daftar sesuai lebar panel, jadi jumlah brand berapa pun tetap tanpa celah.
+Menambah brand cukup lewat CMS. Yang **otomatis** menyesuaikan: halaman `/<slug>` (template dinamis), kartu di `/brands`, link Brands di footer, logo di marquee footer dan strip Career, baris sementara di dropdown header, dan `sitemap.xml`. Marquee mengulang daftar sesuai lebar panel, jadi jumlah brand berapa pun tetap tanpa celah.
 
 **Wajib:**
 

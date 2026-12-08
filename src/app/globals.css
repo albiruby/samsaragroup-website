@@ -193,6 +193,18 @@
 .logo-marquee-repeat { display: flex; align-items: center; gap: 4rem; }
 .logo-marquee-item { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 
+/* Footer marquee: fade the clipped edges instead of cutting a logo in half. */
+.logo-marquee-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+}
+@media (max-width: 767px) {
+  .logo-marquee-fade {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

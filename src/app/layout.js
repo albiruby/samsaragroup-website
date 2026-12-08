@@ -5,7 +5,6 @@ import { Instrument_Serif, Red_Hat_Display } from "next/font/google";
 import { BrandsProvider } from "@/components/BrandsProvider.jsx";
 import { getBrandNav } from "@/sanity/lib/brands";
 import ScrollProgressBar from "@/components/ScrollProgressBar";
-import BackToTop from "@/components/BackToTop";
 import CustomCursor from "@/components/CustomCursor";
 import { jsonLdHtml } from "@/lib/jsonld";
 import { Analytics } from "@vercel/analytics/next";
@@ -95,7 +94,6 @@ export default async function RootLayout({ children }) {
             {children}
           </main>
         </BrandsProvider>
-        <BackToTop />
         <Analytics />
         <SpeedInsights />
       </body>
