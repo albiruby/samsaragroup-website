@@ -229,7 +229,7 @@ export default function Header() {
 
             {brandsOpen && (
               <div
-                className="fixed top-16 left-1/2 -translate-x-1/2 pt-2 z-[100] max-w-[calc(100vw-2rem)] lg:top-[4.5rem]"
+                className="fixed top-16 left-1/2 -translate-x-1/2 pt-3 z-[100] max-w-[calc(100vw-2rem)] lg:top-20"
                 onMouseEnter={cancelClose}
                 onMouseLeave={scheduleClose}
               >
