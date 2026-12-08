@@ -16,6 +16,15 @@ function searchableText(location) {
 }
 
 /**
+ * Keeps the first-seen city order of the directory without rendering city
+ * headings. Rows from the same city stay together, so a flat list does not
+ * interleave Bogor/Sukabumi/... just because the CMS order does.
+ */
+export function orderLocationsByCity(locations) {
+  return groupLocationsByCity(locations).flatMap((group) => group.locations);
+}
+
+/**
  * Search runs over the same fields a visitor can see in a row, so filtering
  * never hides a location for a reason the interface does not explain.
  */
@@ -48,34 +57,4 @@ export function paginateLocations(
     end: Math.min(start + pageSize, total),
     locations: (locations || []).slice(start, start + pageSize),
   };
-}
-
-/**
- * Groups the visible slice by city while keeping the full city count for the
- * heading. A group that continues from an earlier page is flagged so the count
- * does not look wrong on the current page.
- */
-export function pageGroups(locations, page, pageSize = CONTACT_PAGE_SIZE) {
-  const allGroups = groupLocationsByCity(locations);
-  const byKey = new Map(allGroups.map((group) => [group.key, group]));
-  const pagination = paginateLocations(locations, page, pageSize);
-
-  const groups = groupLocationsByCity(pagination.locations).map((group) => {
-    const full = byKey.get(group.key);
-    const firstIndex = full.locations.findIndex(
-      (location) => location.id === group.locations[0].id
-    );
-    const lastIndex = full.locations.findIndex(
-      (location) => location.id === group.locations.at(-1).id
-    );
-
-    return {
-      ...group,
-      total: full.locations.length,
-      continued: firstIndex > 0,
-      hasMore: lastIndex < full.locations.length - 1,
-    };
-  });
-
-  return { ...pagination, groups };
 }

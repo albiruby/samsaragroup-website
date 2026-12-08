@@ -36,16 +36,9 @@ export default async function ContactPage() {
 
       <section className="bg-surface pt-28 pb-10 max-w-[1520px] mx-auto px-6 lg:px-10">
         <ScrollReveal>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-            <h1 className="text-display-md-mobile md:text-display-md font-display uppercase leading-[0.95] text-on-surface">
-              CONTACT
-            </h1>
-            {locations.length ? (
-              <p className="font-label text-label-caps-sm uppercase tracking-[0.15em] text-on-surface-variant">
-                {locations.length} {locations.length === 1 ? "Location" : "Locations"}
-              </p>
-            ) : null}
-          </div>
+          <h1 className="text-display-md-mobile md:text-display-md font-display uppercase leading-[0.95] text-on-surface">
+            CONTACT
+          </h1>
         </ScrollReveal>
       </section>
 

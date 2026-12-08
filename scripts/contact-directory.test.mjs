@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   CONTACT_PAGE_SIZE,
   filterLocations,
-  pageGroups,
+  orderLocationsByCity,
   paginateLocations,
 } from "../src/lib/contact-directory.js";
 
@@ -34,6 +34,21 @@ const locations = [
 
 test("contact pagination is five locations per page", () => {
   assert.equal(CONTACT_PAGE_SIZE, 5);
+});
+
+test("orderLocationsByCity keeps same-city rows together without headings", () => {
+  const ordered = orderLocationsByCity([
+    location("1", "Samsara", "Bogor"),
+    location("2", "Svarga", "Sukabumi"),
+    location("3", "Acasa", "Bogor"),
+    location("4", "Outpace", "Cianjur"),
+    location("5", "Acasa", "Sukabumi"),
+  ]);
+
+  assert.deepEqual(
+    ordered.map((item) => item.id),
+    ["1", "3", "2", "5", "4"]
+  );
 });
 
 test("paginateLocations slices, clamps, and reports the visible range", () => {
@@ -71,52 +86,14 @@ test("filterLocations matches the visible row fields, case-insensitively", () =>
   assert.deepEqual(filterLocations(locations, "zzzz"), []);
 });
 
-test("pageGroups keeps city counts and flags a group split across pages", () => {
-  const first = pageGroups(locations, 0);
-  assert.equal(first.groups.length, 2);
-  assert.deepEqual(
-    first.groups.map((group) => group.city),
-    ["Bogor", "Sukabumi"]
-  );
-  assert.equal(first.groups[0].total, 4);
-  assert.equal(first.groups[0].locations.length, 4);
-  assert.equal(first.groups[0].hasMore, false);
-  assert.equal(first.groups[1].total, 4);
-  assert.equal(first.groups[1].locations.length, 1);
-  assert.equal(first.groups[1].continued, false);
-  assert.equal(first.groups[1].hasMore, true);
-
-  const second = pageGroups(locations, 1);
-  assert.deepEqual(
-    second.groups.map((group) => group.city),
-    ["Sukabumi", "Cianjur"]
-  );
-  assert.equal(second.groups[0].total, 4);
-  assert.equal(second.groups[0].locations.length, 3);
-  assert.equal(second.groups[0].continued, true);
-  assert.equal(second.groups[0].hasMore, false);
-  assert.equal(second.groups[1].total, 1);
-  assert.equal(second.groups[1].locations.length, 1);
-  assert.equal(second.groups[1].continued, false);
-});
-
-test("pageGroups filters before paginating and clamps the page", () => {
+test("filtering then paginating keeps the page bounded", () => {
   const filtered = filterLocations(locations, "sukabumi");
   assert.equal(filtered.length, 4);
 
-  const page = pageGroups(filtered, 3);
+  const page = paginateLocations(filtered, 3);
   assert.equal(page.page, 0);
   assert.equal(page.pageCount, 1);
-  assert.equal(page.groups.length, 1);
-  assert.equal(page.groups[0].city, "Sukabumi");
-  assert.equal(page.groups[0].locations.length, 4);
-  assert.equal(page.groups[0].total, 4);
-});
-
-test("pageGroups handles an empty result set", () => {
-  const page = pageGroups([], 0);
-  assert.equal(page.pageCount, 0);
-  assert.deepEqual(page.groups, []);
+  assert.equal(page.locations.length, 4);
   assert.equal(page.start, 0);
-  assert.equal(page.end, 0);
+  assert.equal(page.end, 4);
 });

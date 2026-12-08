@@ -1,7 +1,11 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { filterLocations, pageGroups } from "@/lib/contact-directory";
+import {
+  filterLocations,
+  orderLocationsByCity,
+  paginateLocations,
+} from "@/lib/contact-directory";
 import LocationRow from "./LocationRow";
 
 const pagerButton =
@@ -46,11 +50,15 @@ export default function ContactDirectory({ locations = [] }) {
   const directoryRef = useRef(null);
   const inputRef = useRef(null);
 
+  const ordered = useMemo(() => orderLocationsByCity(locations), [locations]);
   const filtered = useMemo(
-    () => filterLocations(locations, query),
-    [locations, query]
+    () => filterLocations(ordered, query),
+    [ordered, query]
   );
-  const result = useMemo(() => pageGroups(filtered, page), [filtered, page]);
+  const result = useMemo(
+    () => paginateLocations(filtered, page),
+    [filtered, page]
+  );
   const normalizedQuery = query.trim();
   const hasResults = filtered.length > 0;
   const showPager = result.pageCount > 1;
@@ -162,39 +170,12 @@ export default function ContactDirectory({ locations = [] }) {
         ) : (
           <>
             <div data-contact-results>
-              {result.groups.map((group) => {
-                const headingId = `city-${group.key.replace(/[^a-z0-9]+/g, "-")}`;
-                const partial = group.locations.length !== group.total;
-
-                return (
-                  <section
-                    key={group.key}
-                    aria-labelledby={headingId}
-                    data-city-group={group.key}
-                  >
-                    <h2
-                      id={headingId}
-                      className="flex flex-wrap items-baseline gap-x-2 gap-y-1 pb-1 pt-6 font-label text-label-md uppercase tracking-[0.15em] text-on-surface-variant"
-                    >
-                      <span>{group.city}</span>
-                      <span aria-hidden="true">
-                        ({partial ? `${group.locations.length} of ${group.total}` : group.total})
-                      </span>
-                      <span className="sr-only">
-                        ,{" "}
-                        {partial
-                          ? `${group.locations.length} of ${group.total} ${locationWord(group.total)}`
-                          : `${group.total} ${locationWord(group.total)}`}
-                      </span>
-                    </h2>
-                    <ul>
-                      {group.locations.map((location) => (
-                        <LocationRow key={location.id} location={location} />
-                      ))}
-                    </ul>
-                  </section>
-                );
-              })}
+              <h2 className="sr-only">Locations</h2>
+              <ul>
+                {result.locations.map((location) => (
+                  <LocationRow key={location.id} location={location} />
+                ))}
+              </ul>
             </div>
 
             {showPager ? (

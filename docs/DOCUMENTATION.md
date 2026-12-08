@@ -293,7 +293,7 @@ Poin teknis:
 | `/grove` | `app/grove/page.js` → `BrandPageView` | idem |
 | `/events` | `app/events/page.js` | `getEvents()` — semua event, urut `date` desc |
 | `/career` | `app/career/page.js` | `getCareerPage()` + `getCareers()` (status `active`) |
-| `/contact` | `app/contact/page.js` | `getContactWorlds()` → satu baris per `world`, dikelompokkan per kota; search + 5 baris per halaman, pager muncul jika >5; fallback 3 lokasi saat CMS mati |
+| `/contact` | `app/contact/page.js` | `getContactWorlds()` → satu baris per `world`, daftar flat tanpa heading kota; search + 5 baris per halaman, pager muncul jika >5; fallback 3 lokasi saat CMS mati |
 | `/[slug]` | `app/[slug]/page.js` | dokumen `world` penuh — **brand baru** |
 | `/sitemap.xml` | `app/sitemap.js` | `getBrandCards()` + daftar statis |
 | `/robots.txt` | `app/robots.js` | statis |
@@ -319,7 +319,7 @@ Sejak 14 November 2026 kelima brand memakai renderer yang sama (`BrandPageView`)
 | Gambar preview sosial | `socialImage` | foto brand; dipotong 1200×630 JPEG oleh `ogImageUrl()` |
 | Menu | `menuHeading` + `menuStyle` + `menuPanels[]` | `menuStyle`: `auto` (default; 1 tunggal, 2+ flipbook), `flipbook`, `grid`, atau `pager`. Placeholder **Menu coming soon** untuk Grove & Outpace; brand lain tanpa menu → tidak dirender |
 | Peta FIND US | `mapHeading` + `mapLat/mapLng/mapZoom` | `coords` di `brand-pages.js` |
-| Label kota di Contact | `city` + `locationLabel` | `brand-pages.js`; label disembunyikan kalau tetap kosong |
+| Kota (metadata + search) | `city` + `locationLabel` | `brand-pages.js`; tidak tampil sebagai heading, tetap dipakai search dan alamat |
 | Alamat | `address` | `brand-pages.js`; baris disembunyikan kalau tetap kosong |
 | Nomor WhatsApp | `whatsapp` | `brand-pages.js`; baris disembunyikan kalau tetap kosong |
 | Jam buka | `hours[]` | blok tidak dirender |
@@ -415,7 +415,7 @@ dan `heroIntro`; `menuPanels` sekarang field top-level dan benar-benar dirender.
 Catatan tipe masuk:
 
 - `hours[]` = baris `{ label, value }`, **milik satu lokasi, bukan per hari**. Contoh: `Weekdays` / `10:00 - 22:00`, `Weekend` / `09:00 - 01:00`.
-- `city`, `locationLabel`, `address`, `whatsapp`, `hours[]`, `mapLat/Lng/Zoom` = lokasi dokumen itu sendiri. Satu dokumen = satu lokasi. `/contact` menampilkan satu baris per dokumen, dikelompokkan per kota tanpa filter; search mencocokkan brand/kota/alamat/WhatsApp/jam. Halaman menampilkan 5 baris sekaligus; kalau lokasi lebih dari 5, pager next/prev muncul di bawah daftar. Halaman brand memakai lokasi yang sama untuk FIND US.
+- `city`, `locationLabel`, `address`, `whatsapp`, `hours[]`, `mapLat/Lng/Zoom` = lokasi dokumen itu sendiri. Satu dokumen = satu lokasi. `/contact` menampilkan satu baris per dokumen sebagai daftar flat tanpa heading kota dan tanpa count total di atas; search mencocokkan brand/kota/alamat/WhatsApp/jam. Halaman menampilkan 5 baris sekaligus; kalau lokasi lebih dari 5, pager next/prev muncul di bawah daftar. Halaman brand memakai lokasi yang sama untuk FIND US.
 - Cabang di kota lain = dokumen `world` baru dengan slug sendiri, mis. `samsara-jakarta`. Jangan menaruh dua lokasi dalam satu dokumen.
 - `ctas[].kind` pilihan di Studio kini hanya tiga: `reservation`, `roomrate`, `instagram`. Kind `menu`, `location`, `career`, `links` sudah dibuang dari schema (lihat §8.2).
 - `status`: `active` (tampil) / `draft` (404, hanya Studio) / `archived` (404, disimpan sebagai arsip). Default `active`.
