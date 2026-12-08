@@ -69,12 +69,14 @@ export default function ContactDirectory({ locations = [] }) {
     if (next < 0 || next >= result.pageCount) return;
     setPage(next);
     requestAnimationFrame(() => {
-      directoryRef.current?.scrollIntoView({
+      const directory = directoryRef.current;
+      directory?.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "auto"
           : "smooth",
         block: "start",
       });
+      directory?.focus({ preventScroll: true });
     });
   };
 
@@ -87,8 +89,9 @@ export default function ContactDirectory({ locations = [] }) {
   return (
     <section
       ref={directoryRef}
+      tabIndex={-1}
       aria-label="Location directory"
-      className="scroll-mt-24 lg:scroll-mt-28"
+      className="scroll-mt-24 focus:outline-none lg:scroll-mt-28"
       data-contact-directory
     >
       <p role="status" aria-live="polite" className="sr-only">
