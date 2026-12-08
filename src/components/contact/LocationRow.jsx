@@ -15,7 +15,7 @@ export default function LocationRow({ location }) {
 
   return (
     <li className="border-b border-outline-variant" data-location-row>
-      <article className="grid gap-x-8 gap-y-3 py-5 md:grid-cols-2 xl:grid-cols-[minmax(160px,0.8fr)_minmax(260px,1.5fr)_minmax(300px,1.1fr)_150px] xl:items-start">
+      <article className="grid gap-x-8 gap-y-3 py-5 md:grid-cols-2 xl:grid-cols-[minmax(160px,0.8fr)_minmax(260px,1.5fr)_minmax(300px,1.1fr)_150px] xl:items-baseline">
         <h3 className="font-display text-headline-sm uppercase leading-none text-on-surface md:col-start-1 md:row-start-1 xl:col-start-1 xl:text-headline-md">
           {location.brand}
         </h3>
