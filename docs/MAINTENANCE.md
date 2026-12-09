@@ -372,6 +372,7 @@ File `.env.local` di repo website (tidak ter-commit):
 7. ~~**Belum ada test otomatis yang berjalan di CI.**~~ **Selesai 24/10** — `ci.yml` menjalankan lint, audit produksi, dan build; `smoke.yml` harian; `uptime.yml` membaca sitemap. **`npm run smoke`** tetap bisa manual. Backup **tidak lagi terjadwal** — dijalankan atas permintaan.
 8. **Dataset `staging` publik.** Jangan unggah dokumen pribadi/draft sensitif ke sana; siapa pun yang tahu project + dataset bisa membacanya.
 9. **Rollback:** runbook ada di `docs/ROLLBACK.md` (24/10) dan sudah diuji 14/11/2026. Ulangi setelah perubahan besar.
+10. **Dependensi:** `npm audit` website **0 temuan** (9 Desember 2026). Studio masih punya **3 high + 14 moderate** build-time (`tar@7.5.24` via `skills`/Sanity CLI) yang diterima sebagai risiko; gate `npm run audit` dan detailnya ada di repo studio `SECURITY.md`. Jangan `npm audit fix --force` di studio — npm akan menurunkan `sanity` ke 5.14.1.
 
 ---
 

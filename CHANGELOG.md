@@ -3,6 +3,13 @@
 All notable changes to the Samsara Group website are recorded here.
 Format: keep the newest release on top. Dates are ISO (`YYYY-MM-DD`).
 
+## Unreleased
+
+### Changed
+
+- `npm audit fix` patched the dev-only `cross-spawn` and `minimatch` advisories;
+  `npm audit` is now clean (0 findings).
+
 ## 1.1.2 — 2026-11-26
 
 ### Added
