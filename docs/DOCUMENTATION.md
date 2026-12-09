@@ -322,7 +322,7 @@ Sejak 14 November 2026 kelima brand memakai renderer yang sama (`BrandPageView`)
 | Kota (metadata + search) | `city` + `locationLabel` | `brand-pages.js`; tidak tampil sebagai heading, tetap dipakai search dan alamat |
 | Alamat | `address` | `brand-pages.js`; baris disembunyikan kalau tetap kosong |
 | Nomor WhatsApp | `whatsapp` | `brand-pages.js`; baris disembunyikan kalau tetap kosong |
-| Jam buka | `hours[]` | blok tidak dirender |
+| Jam buka (opsional) | `hours[]` | tidak ada default; kosong → tidak dirender |
 
 Isi menu mengikuti jumlah halaman: **1** halaman tampil tunggal di tengah, **2** halaman kiri–kanan, **3 atau lebih** menjadi page turner dengan tombol panah (tanpa strip thumbnail).
 
@@ -332,7 +332,7 @@ Kondisi per 14 November 2026:
 
 | Brand | Yang masih kosong |
 |---|---|
-| Samsara, Svarga, Acasa | jam buka |
+| Samsara, Svarga, Acasa | jam buka (opsional, default kosong) |
 | Outpace, Grove | menu, alamat, WhatsApp, jam buka, logo |
 
 ---
@@ -351,6 +351,8 @@ Di `src/components/` (±30 file).
 | `ScrollProgressBar.js` | indikator progres scroll |
 | `Preloader.js` | preloader sesi (flag `sessionStorage["samsara-preloaded"]`) |
 | `CustomCursor.js` | kursor kustom |
+
+Footer memakai pola **sticky footer** (`globals.css`): `body` setinggi minimal `100svh`, `body` dan `main` adalah flex column, lalu `main > footer { margin-top: auto }`. Pada halaman pendek (Contact, Events) footer menempel di dasar viewport; halaman yang kontennya panjang tidak berubah. Halaman 404 sengaja tidak memakai footer.
 
 **Konten**
 
@@ -506,6 +508,9 @@ Kelima halaman brand membaca `world.heroEyebrow` dengan fallback **`"BRANDS"`**.
 ### 8.5 Jam buka (`BrandHours`)
 
 - Sumber: `world.hours[]` (per kategori).
+- **Opsional dan default kosong.** Tidak ada jam cadangan di kode: jadwal lengkap
+  dan terbaru sudah ada di **OPEN IN MAPS**, jadi baris jam hanya muncul kalau
+  editor benar-benar mengisinya.
 - Dirender di blok **FIND US** kelima halaman brand — tidak bergantung pada ada/tidaknya section peta.
 - Di `[slug]`, jam hanya muncul kalau brand itu punya section **Map**.
 - **Kosong → blok tidak dirender sama sekali** (tidak ada judul/jarak kosong).

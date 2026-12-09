@@ -1,15 +1,6 @@
 import { BRAND_PAGES } from "./brand-pages.js";
 import { isSafeSlug } from "./site.js";
 
-/**
- * Fallback hours for the five established brands. New documents should carry
- * their own hours; this keeps a page readable when the CMS cannot be reached.
- */
-export const DEFAULT_HOURS = [
-  { label: "Mon–Sat", value: "09:00–18:00" },
-  { label: "Sun", value: "By appointment" },
-];
-
 function slugOf(world) {
   const value = world?.slug;
   if (typeof value === "string") return value;
@@ -85,9 +76,9 @@ export function locationForWorld(world, config) {
     address,
     whatsappDisplay: display,
     whatsappNumber: normalizePhone(display),
-    // A real world owns its hours: never invent opening times for a new
-    // location. DEFAULT_HOURS is only for the offline brand-config fallback.
-    hours: hours.length ? hours : world ? [] : DEFAULT_HOURS,
+    // Opening hours are optional and empty by default: OPEN IN MAPS already
+    // carries the full, current schedule. Only rows an editor typed render.
+    hours,
     coords,
     mapZoom,
   };

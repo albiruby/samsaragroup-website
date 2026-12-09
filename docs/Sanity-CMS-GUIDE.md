@@ -302,10 +302,14 @@ Panel tanpa gambar diabaikan.
 | **Map Latitude / Longitude / Zoom** | Koordinat peta dan level zoom. |
 | **Address** | Alamat fisik. Tampil di blok FIND US halaman brand. |
 | **WhatsApp Number** | Nomor yang tampil di blok FIND US. |
-| **Opening Hours** | Jam buka **per kategori**, bukan per hari. Tiap baris = Label + Hours. |
+| **Opening Hours** | **Opsional, default kosong.** Jam buka per kategori, bukan per hari. Tiap baris = Label + Hours. |
 
-Hours tampil di blok **FIND US** (bersama alamat) pada kelima halaman brand, dan
-di section peta template `[slug]`.
+Hours hanya dipakai kalau kamu memang ingin jam ringkas tampil di website.
+Jadwal lengkap dan selalu terbaru sudah tersedia lewat tombol **OPEN IN MAPS**
+(Google Maps), jadi membiarkan field ini kosong adalah pilihan yang dianjurkan.
+
+Kalau diisi, Hours tampil di blok **FIND US** (bersama alamat) pada kelima halaman
+brand, dan di section peta template `[slug]`.
 
 Contoh Opening Hours:
 

@@ -13,7 +13,7 @@ import {
 export const metadata = {
   title: "Contact — Samsara Group",
   description:
-    "Address, WhatsApp, opening hours, and maps for every Samsara Group location.",
+    "Address, WhatsApp, and maps for every Samsara Group location.",
   alternates: {
     canonical: "/contact",
   },

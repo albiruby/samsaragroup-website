@@ -110,7 +110,7 @@ Field yang **dibaca** (paling relevan):
 - `address`, `heroEyebrow`, `heroTitle`
 - `speciality`, `order`, `status`, `featured`, `noIndex`
 - `seoTitle`, `seoDescription`, `socialImage`, `localBusinessType`
-- `hours` — baris `{label, value}` **per kategori** (mis. `Weekdays` / `Weekend`), bukan per hari. Dirender `BrandHours` di blok FIND US kelima halaman brand, dan di section peta `[slug]`. Kosong = blok jam tidak muncul sama sekali.
+- `hours` — **opsional, default kosong**. Baris `{label, value}` per kategori (mis. `Weekdays` / `Weekend`), bukan per hari. Tidak ada jam cadangan di kode: jadwal lengkap ada di **OPEN IN MAPS**. Kalau diisi, dirender `BrandHours` di blok FIND US kelima halaman brand dan di section peta `[slug]`. Kosong = blok jam tidak muncul sama sekali.
 
 `sections`, `theme`, dan `heroIntro` **sudah dihapus dari schema (26/11)**.
 Dokumen lama yang masih menyimpan `sections` tetap aman: website mengabaikannya.

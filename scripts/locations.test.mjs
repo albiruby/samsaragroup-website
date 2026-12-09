@@ -109,7 +109,7 @@ test("a missing CMS document falls back to the brand config", () => {
   assert.equal(location.brandHref, "/svarga");
   assert.equal(location.city, "Sukabumi");
   assert.equal(location.whatsappNumber, "628132148132");
-  assert.equal(location.hours.length, 2);
+  assert.deepEqual(location.hours, []);
 });
 
 test("locationsFromWorlds keeps order and drops empty locations", () => {
@@ -155,10 +155,10 @@ test("contact fallback keeps the three established locations for an outage", () 
     locations.map((location) => location.city),
     ["Bogor", "Sukabumi", "Bogor"]
   );
-  assert.ok(locations.every((location) => location.hours.length === 2));
+  assert.ok(locations.every((location) => location.hours.length === 0));
 });
 
-test("a real world with no hours does not inherit the offline default", () => {
+test("hours are off by default and only render when an editor adds them", () => {
   const location = locationForWorld({
     _id: "world-loka",
     name: "Loka",

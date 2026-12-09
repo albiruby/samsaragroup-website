@@ -67,7 +67,7 @@ export default function Footer() {
       <div className="mx-auto w-full max-w-[1520px] px-6 lg:px-10">
         <div className="flex flex-col gap-0 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <p className="font-label text-label-sm text-on-surface-variant tracking-wide">
-            &copy; {year} Samsara Group — Nusantara Archipelago
+            &copy; {year} Samsara Group
           </p>
 
           <div className="flex items-center gap-x-4">

@@ -198,7 +198,7 @@ Workflow: `ci.yml`, `smoke.yml`, `uptime.yml` di `website/.github/workflows/`.
 - Domain masih `samsaragroup.vercel.app`; domain sendiri belum ada.
 - Privacy policy: **Accepted Risk** (pemilik, 18 Nov 2026) — tidak dibuat.
 - Outpace & Grove terindeks, tetapi belum lengkap: menu placeholder, alamat/logo/jam belum ada.
-- Kelima brand belum punya jam buka; `world.hours` masih kosong.
+- Jam buka (`world.hours`) **sengaja kosong** di semua brand — field opsional; jadwal lengkap lewat **OPEN IN MAPS** (Google Maps).
 - Career masih 6 lowongan dummy; Events masih 0 dokumen.
 - Staging **publik**; jangan unggah dokumen pribadi.
 - Rollback runbook ada dan sudah diuji 14/11/2026.
