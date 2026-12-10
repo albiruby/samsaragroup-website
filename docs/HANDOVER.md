@@ -206,7 +206,7 @@ Workflow: `ci.yml`, `smoke.yml`, `uptime.yml` di `website/.github/workflows/`.
 - Backup harian 09:00 via Task Scheduler + Drive; restore drill 26/11/2026 lulus.
 - Token Editor `opencode write` masih aktif; cabut sebelum handover.
 - Satu suite regresi keamanan ada (`scripts/brand-visibility.test.mjs`); unit/integration test lain belum. `typecheck` jalan untuk Studio (CI), website hanya lint + build + test.
-- Dependensi build-time Studio: **Accepted Risk** (9 Des 2026) — 3 high (`tar@7.5.24` via `skills`/Sanity CLI) + 14 moderate (`@oclif/core`), bukan bundle browser. Gate `npm run audit` ada di repo studio; review Januari 2027 atau saat Sanity CLI rilis. Website: 0 temuan.
+- Dependensi build-time Studio: **Accepted Risk** (10 Des 2026) — 3 high (`tar@7.5.24` via `skills`/Sanity CLI) + 17 moderate (rantai `@oclif/core` dan `node-html-parser`→`css-what`), bukan bundle browser. Gate `npm run audit` ada di repo studio; review Januari 2027 atau saat Sanity CLI rilis. Website: 0 temuan.
 
 ---
 
