@@ -7,6 +7,8 @@ Format: keep the newest release on top. Dates are ISO (`YYYY-MM-DD`).
 
 ### Changed
 
+- Updated `@sanity/client` from 7.28.0 to 8.18.0 (major). `npm test` (37 tests)
+  and `npm run build` remain green; no API changes were needed.
 - Updated `@sanity/client` from 7.27.0 to 7.28.0 (patch; range unchanged, lockfile
   only). `npm test` and `npm run build` remain green.
 - `npm audit fix` patched the dev-only `cross-spawn` and `minimatch` advisories;
