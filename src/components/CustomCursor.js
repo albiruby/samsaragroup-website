@@ -23,14 +23,21 @@ export default function CustomCursor() {
       mouseX = e.clientX;
       mouseY = e.clientY;
       dot.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px)`;
+      wake();
     };
 
-    let rafId;
+    // The loop only runs while the ring is catching up with the pointer.
+    let rafId = 0;
     const animate = () => {
       cursorX += (mouseX - cursorX) * 0.12;
       cursorY += (mouseY - cursorY) * 0.12;
       cursor.style.transform = `translate(${cursorX - halfW}px, ${cursorY - halfH}px)`;
-      rafId = requestAnimationFrame(animate);
+      const settled =
+        Math.abs(mouseX - cursorX) < 0.1 && Math.abs(mouseY - cursorY) < 0.1;
+      rafId = settled ? 0 : requestAnimationFrame(animate);
+    };
+    const wake = () => {
+      if (!rafId) rafId = requestAnimationFrame(animate);
     };
 
     const ro = new ResizeObserver((entries) => {
@@ -42,6 +49,7 @@ export default function CustomCursor() {
         halfW = cursor.offsetWidth / 2;
         halfH = cursor.offsetHeight / 2;
       }
+      wake();
     });
     ro.observe(cursor);
 
@@ -55,7 +63,6 @@ export default function CustomCursor() {
 
     document.addEventListener("mousemove", onMouseMove);
     document.addEventListener("mouseover", onOver);
-    rafId = requestAnimationFrame(animate);
 
     return () => {
       document.removeEventListener("mousemove", onMouseMove);
@@ -66,7 +73,7 @@ export default function CustomCursor() {
   }, []);
 
   // The native cursor is hidden (`body { cursor: none }`), so these have to sit above
-  // every overlay the site paints — header, mobile menu and preloader are all z-9999.
+  // every overlay the site paints — header and mobile menu are z-9999.
   return (
     <>
       <div

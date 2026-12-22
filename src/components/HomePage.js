@@ -1,8 +1,4 @@
-"use client";
-
-import { useEffect } from "react";
 import Link from "next/link";
-import Preloader from "@/components/Preloader";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import TextClipReveal from "@/components/TextClipReveal";
@@ -55,16 +51,9 @@ export default function HomePage({ marqueeImages, home, brandCards, totalBrands 
   const cells = worlds.length + (showCtaTile ? 1 : 0);
   const mdFillers = cells ? (2 - (cells % 2)) % 2 : 0;
   const lgFillers = cells ? (3 - (cells % 3)) % 3 : 0;
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      document.querySelector(".hero-stagger")?.classList.add("entered");
-    }, 200);
-    return () => clearTimeout(timer);
-  }, []);
 
   return (
     <>
-      <Preloader />
       <Header />
       <div className="w-full bg-surface">
 

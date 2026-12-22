@@ -23,7 +23,7 @@ export default function ScrollMarquee({ children, className = "", baseSpeed = 50
     });
     ro.observe(el);
 
-    let rafId;
+    let rafId = 0;
     const tick = (now) => {
       const dt = Math.min((now - lastT) / 1000, 0.05);
       lastT = now;
@@ -40,9 +40,24 @@ export default function ScrollMarquee({ children, className = "", baseSpeed = 50
       el.style.transform = `translate3d(${-offset}px, 0, 0)`;
       rafId = requestAnimationFrame(tick);
     };
-    rafId = requestAnimationFrame(tick);
+
+    // Runs only while the track is on screen.
+    const io = new IntersectionObserver((entries) => {
+      const visible = entries[entries.length - 1].isIntersecting;
+      if (visible && !rafId) {
+        lastY = window.scrollY;
+        lastT = performance.now();
+        vel = 0;
+        rafId = requestAnimationFrame(tick);
+      } else if (!visible && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    });
+    io.observe(el);
 
     return () => {
+      io.disconnect();
       cancelAnimationFrame(rafId);
       ro.disconnect();
       el.style.animation = "";

@@ -25,6 +25,14 @@ const nextConfig = {
         { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
       ],
     },
+    // Brand assets have no content hash, so a replaced file can stay stale in a
+    // returning browser for up to a day. Rename the file to bust it sooner.
+    {
+      source: '/:folder(ASSETS-[A-Z]+)/:path*',
+      headers: [
+        { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+      ],
+    },
   ],
   // The brand asset folders were renamed to ASSETS-<BRAND> (uppercase). These keep
   // any already-indexed or externally hotlinked image URL working. Order matters:

@@ -349,7 +349,6 @@ Di `src/components/` (±30 file).
 | `MobileMenu.js` | overlay menu layar kecil |
 | `Footer.js` | baris kompak — tagline + nav About/Brands/Events/Career/Contact, marquee logo, lalu legal + Instagram + back-to-top |
 | `ScrollProgressBar.js` | indikator progres scroll |
-| `Preloader.js` | preloader sesi (flag `sessionStorage["samsara-preloaded"]`) |
 | `CustomCursor.js` | kursor kustom |
 
 Footer memakai pola **sticky footer** (`globals.css`): `body` setinggi minimal `100svh`, `body` dan `main` adalah flex column, lalu `main > footer { margin-top: auto }`. Pada halaman pendek (Contact, Events) footer menempel di dasar viewport; halaman yang kontennya panjang tidak berubah. Halaman 404 sengaja tidak memakai footer.
@@ -379,7 +378,7 @@ Footer memakai pola **sticky footer** (`globals.css`): `body` setinggi minimal `
 |---|---|
 | `BrandActions.jsx` | baris tombol aksi brand (lihat §8.2) |
 | `BrandHours.js` | blok jam buka dari `world.hours`; **tidak render apa pun kalau kosong** |
-| `LeafletMap.js` | peta Leaflet (tile OSM) |
+| `LeafletMap.js` | peta Leaflet (tile OSM); baru dimuat saat mendekati layar |
 
 **Animasi**
 
@@ -576,6 +575,12 @@ Aturannya: **ukur dulu slot-nya di browser, baru tentukan lebar.**
 **Aset lokal (24/10):** semua WebP >120 KB di `public/` di-re-encode ke lebar maksimum 1600 px — quality 76 untuk foto, 82 untuk menu. Total `public/` turun 28,1 MB → 17,3 MB; berkas terbesar 427 KB. Jangan menaikkan kembali tanpa mengukur LCP.
 
 **Carousel brand (24/10):** hanya slide aktif + berikutnya yang dirender; setiap gambar memakai `srcSet` 480–1600 + `sizes="100vw"`. Auto-advance 8 detik agar tidak memicu kandidat LCP baru pada 4 detik. Jangan mengembalikan render semua slide.
+
+**Halaman 404:** gambar di `not-found.js` wajib `loading="lazy"`. Next.js menyertakan boundary itu di setiap route, jadi `<img>` eager di sana ikut di-preload di semua halaman (±150 KB).
+
+**Hero homepage** sengaja tetap 1600 px tanpa `srcSet`: gambarnya setinggi layar (`object-cover`), jadi HP portrait pun butuh lebar sekitar 1,5× tinggi layar.
+
+**Cache aset lokal:** `/ASSETS-*` dikirim dengan `max-age=86400`. Nama file tidak memakai hash, jadi ganti nama file kalau penggantian harus langsung terlihat.
 
 **Gambar SEO/OpenGraph** memakai `ogImageUrl()`, bukan `urlFor()`: dipotong ke **1200×630** dan dipaksa **JPEG**. Crawler sosial tidak merender WebP, jadi `ogImages()` akan mengganti URL WebP dengan gambar bawaan — karena itu formatnya harus JPEG.
 
@@ -813,7 +818,7 @@ Folder `screenshots\` di root berisi tiga set device:
 | `mobile\` | idem | Playwright headless @ 390×844 |
 | `responsive\` | capture yang butuh interaksi: dropdown BRANDS (1024/1280/1440), menu mobile & tablet terbuka, footer, area H1 | chrome-devtools MCP (`emulate` untuk viewport) |
 
-Trik yang terbukti: **scroll dulu, baru tunggu gambar** (gambar lazy-load tidak akan pernah `load` kalau belum masuk viewport → promise-nya menggantung), beri **timeout** pada setiap penantian, dan seed `sessionStorage["samsara-preloaded"]="1"` agar preloader tidak tertangkap setengah pudar.
+Trik yang terbukti: **scroll dulu, baru tunggu gambar** (gambar lazy-load tidak akan pernah `load` kalau belum masuk viewport → promise-nya menggantung), dan beri **timeout** pada setiap penantian.
 
 ### Backup dataset Sanity
 

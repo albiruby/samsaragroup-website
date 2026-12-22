@@ -29,6 +29,7 @@ function MenuSingle({ panel, heading }) {
         <ZoomableImage
           src={panel.src}
           alt={panel.alt || heading}
+          sizes="(min-width: 816px) 768px, 100vw"
           className="h-auto w-full"
         />
       </div>
@@ -49,6 +50,11 @@ function MenuGrid({ images, heading, wide = false }) {
             key={panel.key || index}
             src={panel.src}
             alt={panel.alt || panel.tabLabel || `Menu page ${index + 1}`}
+            sizes={
+              wide
+                ? "(min-width: 1024px) 370px, (min-width: 640px) 50vw, 100vw"
+                : "(min-width: 1072px) 500px, (min-width: 640px) 50vw, 100vw"
+            }
             className="h-auto w-full border border-outline-variant"
           />
         ))}
@@ -94,6 +100,7 @@ function MenuPager({ images, heading }) {
           key={active.key || index}
           src={active.src}
           alt={active.alt || active.tabLabel || `Menu page ${index}`}
+          sizes="(min-width: 816px) 768px, 100vw"
           className="h-auto w-full"
         />
 

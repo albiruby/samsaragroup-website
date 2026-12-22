@@ -22,6 +22,10 @@ function ArrowRight() {
   );
 }
 
+/*
+ * Both images stay `loading="lazy"`: Next.js ships this boundary with every
+ * route, and an eager <img> here is preloaded on pages that never show it.
+ */
 export default function NotFound() {
   return (
     <div className="min-h-[100svh] bg-surface lg:grid lg:grid-cols-2">
@@ -29,6 +33,7 @@ export default function NotFound() {
         <img
           src={AMBIENCE_SRC}
           alt={AMBIENCE_ALT}
+          loading="lazy"
           className="absolute inset-0 h-full w-full object-cover"
         />
       </div>
@@ -42,6 +47,7 @@ export default function NotFound() {
           <img
             src="/ASSETS-SAMSARA/logo/samsara-black.webp"
             alt="Samsara Group"
+            loading="lazy"
             className="h-8 w-auto object-contain lg:h-10"
           />
         </Link>

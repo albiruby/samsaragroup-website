@@ -590,6 +590,7 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
                 key={panel.key || index}
                 src={panel.src}
                 alt={panel.alt || panel.tabLabel || `Menu page ${index + 1}`}
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 className="h-auto w-full border border-outline-variant"
               />
             ))}
