@@ -11,6 +11,7 @@ Format: keep the newest release on top. Dates are ISO (`YYYY-MM-DD`).
 
 ### Changed
 
+- Updated `next` and `eslint-config-next` from 16.5.1 to 16.5.3.
 - 404 images are lazy, so other pages no longer preload them (about 150 KB).
 - Leaflet and its map tiles load only when the map is near the viewport.
 - Menu images in the single, grid and pager styles use `srcSet`; the zoom overlay

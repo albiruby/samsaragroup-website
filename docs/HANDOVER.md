@@ -2,7 +2,7 @@
 
 **Tanggal:** 26 November 2026  
 **Produksi:** <https://samsaragroup.vercel.app>  
-**Stack:** Next.js 16 (App Router) · React 19 · Tailwind v4 · Sanity v6 · Vercel
+**Stack:** Next.js 16 (App Router) · React 19 · Tailwind v4 · Sanity v7 · Vercel
 
 > **Pembaruan 28 November 2026 — logo Grove/Outpace + Career cleanup.**
 > - Logo black/white Grove dan Outpace ditambahkan ke `public/ASSETS-GROVE/logo` dan `public/ASSETS-OUTPACE/logo`; varian black diunggah ke `world.logo` (staging + production) dan dipakai sebagai fallback kode.

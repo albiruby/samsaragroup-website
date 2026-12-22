@@ -19,7 +19,7 @@ Situs profil **Samsara Group** — satu codebase untuk lima brand: **Samsara**, 
 |---|---|
 | Framework | Next.js 16 (App Router) |
 | UI | React 19, Tailwind CSS v4 |
-| CMS | Sanity v6 — konten dibaca lewat GROQ, gambar dari CDN Sanity |
+| CMS | Sanity v7 — konten dibaca lewat GROQ, gambar dari CDN Sanity |
 | Peta | Leaflet, dimuat dinamis di `/contact` |
 | Tipografi | Instrument Serif (display) + Red Hat Display (body), di-host sendiri lewat `next/font` |
 | Analitik | Vercel Analytics dan Speed Insights |
@@ -51,7 +51,7 @@ npm run dev        # http://localhost:3333
 | `npm run build` | Build produksi |
 | `npm run start` | Menjalankan hasil build |
 | `npm run lint` | ESLint — target 0 error |
-| `npm test` | 5 unit test untuk aturan visibilitas brand |
+| `npm test` | 37 unit test: visibilitas brand, lokasi, direktori kontak, gaya menu, CSP, dan helper situs |
 | `npm run check:links` | Memeriksa seluruh tautan internal pada build lokal |
 | `npm run smoke` | 77 pemeriksaan terhadap situs produksi: rute, tag SEO, header keamanan, sitemap, dan jumlah elemen yang berasal dari CMS |
 
@@ -64,7 +64,7 @@ src/
 ├─ components/   komponen UI — header, hero, menu, peta, counter
 ├─ lib/          helper situs, JSON-LD, dan salinan teks brand
 └─ sanity/lib/   klien GROQ dan pembangun URL gambar
-public/          aset statis per brand: ASSETS-SAMSARA, ASSETS-SVARGA, ASSETS-ACASA
+public/          aset statis per brand: ASSETS-<BRAND> untuk kelima brand
 scripts/         should-build.mjs (guard deploy Vercel) dan smoke.mjs
 docs/            dokumentasi lengkap
 ```
