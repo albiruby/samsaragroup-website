@@ -59,16 +59,21 @@ itu karena `queries.ts` belum membacanya.
 Sidebar disusun per halaman website, jadi jelas konten mana milik halaman mana:
 
 ```
-Content by Page
-├── Home Page — Hero, About Us, Our Brands   → /
-├── Home Page — Rolling Gallery              → /
-├── About Page — Hero, Vision, Philosophy    → /about
-├── Brands & Brand Pages — World             → /samsara, /svarga, dst
-├── Header Menu — BRANDS Dropdown            → nav di semua halaman
-├── Events Page — Event                      → /events
-├── Events Page — Teks Halaman               → /events
-├── Career Page — Career                     → /career (daftar lowongan)
-└── Career Page — teks halaman               → /career (hero, SEO)
+Konten Website
+├── Brand
+│   ├── Halaman Brand            → /samsara, /svarga, dst
+│   └── Menu Header BRANDS       → nav di semua halaman
+├── Home
+│   ├── Teks & Gambar Home       → /
+│   └── Galeri Berjalan          → /
+├── About
+│   └── Halaman About            → /about
+├── Events
+│   ├── Daftar Event             → /events
+│   └── Teks Halaman Events      → /events
+└── Career
+    ├── Daftar Lowongan          → /career
+    └── Teks Halaman Career      → /career (hero, SEO)
 ```
 
 Contact tidak punya menu sendiri: daftar `/contact` dibaca dari grup
@@ -434,7 +439,7 @@ Brand baru tanpa Order akan muncul **paling akhir**.
 ### 3.10 Tipe Dokumen: brandNav — Isi Dropdown BRANDS
 
 Semua brand punya halaman sendiri di Studio. Tapi **baris dropdown BRANDS**
-dikendalikan satu dokumen terpisah: **Header Menu — BRANDS Dropdown**.
+dikendalikan satu dokumen terpisah: **Menu Header BRANDS**.
 
 Ada tepat satu dokumen ini. Jangan buat dokumen kedua — website hanya membaca
 yang pertama.
@@ -558,7 +563,7 @@ kompres sebelum upload.
 
 ### 5.1 Di Studio
 
-1. Buka tab **Brands & Brand Pages — World** di sidebar
+1. Buka tab **Halaman Brand** di sidebar
 2. Klik ikon **+** di dalam daftar, jangan di sidebar
 3. Pilih tipe **World**
 4. Isi minimal:
@@ -572,7 +577,7 @@ kompres sebelum upload.
    - **Order** — angka setelah brand terakhir (misal `6`)
 5. Tambah section sesuai kebutuhan
 6. Klik **Publish**
-7. **WAJIB:** buka **Header Menu — BRANDS Dropdown** → `Rows` → tambah baris
+7. **WAJIB:** buka **Menu Header BRANDS** → `Rows` → tambah baris
    baru → isi **Row Title** → pilih brand di **Brands**
 
 > **Langkah 7 sering terlupakan.** Tanpa itu, brand baru masuk ke baris
@@ -711,7 +716,7 @@ Periksa:
 
 ### Brand tidak muncul di dropdown navigasi
 
-Dropdown dibaca dari dokumen **Header Menu — BRANDS Dropdown**. Sejak
+Dropdown dibaca dari dokumen **Menu Header BRANDS**. Sejak
 2026-12-05, brand publik yang belum dimasukkan ke `Rows` dikelompokkan ke satu
 baris **More Brands** — bukan satu baris per brand. Jadi brand baru tidak hilang
 dari header, tapi kategori tidak ikut membengkak. Untuk kategori yang tepat,

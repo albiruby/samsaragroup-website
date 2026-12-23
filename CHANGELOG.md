@@ -5,10 +5,6 @@ Format: keep the newest release on top. Dates are ISO (`YYYY-MM-DD`).
 
 ## Unreleased
 
-### Removed
-
-- Homepage preloader: it covered content that had already been painted.
-
 ### Changed
 
 - Updated `next` and `eslint-config-next` from 16.5.1 to 16.5.3.

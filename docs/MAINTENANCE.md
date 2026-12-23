@@ -214,7 +214,7 @@ belum masuk BRANDS Dropdown otomatis dapat baris sendiri di header.
 - Philosophy dikunci tepat 6 kartu; teksnya bebas diubah.
 
 ### F. Ganti gambar hero brand
-- **Studio** → **Brands & Brand Pages — World** → dokumen brand → field **Gallery**. Urutan gambar mengikuti urutan di Studio.
+- **Studio** → **Halaman Brand** → dokumen brand → field **Gallery**. Urutan gambar mengikuti urutan di Studio.
 - Kalau galeri kosong atau CMS tidak bisa dihubungi, halaman jatuh ke foto lokal yang terdaftar di `src/lib/brand-pages.js`.
 
 ### G. Ganti menu brand
@@ -231,7 +231,7 @@ belum masuk BRANDS Dropdown otomatis dapat baris sendiri di header.
 - Kelima brand sudah punya koordinat; tidak ada lagi koordinat di kode.
 
 ### J. Ubah pengelompokan dropdown BRANDS
-- Studio → **BRANDS Dropdown** (`brandNav`). Kosongkan `title` untuk memakai tagline brand pertama di baris itu.
+- Studio → **Menu Header BRANDS** (`brandNav`). Kosongkan `title` untuk memakai tagline brand pertama di baris itu.
 
 ### K. Atur ulang tombol brand
 - Studio → dokumen brand → **Action Buttons** (`ctas`), urut = urut tampil.

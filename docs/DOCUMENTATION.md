@@ -177,7 +177,7 @@ studio/
 │   ├── contactInfo.ts             arsip (tanpa menu)
 │   ├── carouselImage.ts  brandNav.ts
 ├── components/SuggestionTextInput.tsx   input teks dengan saran
-├── sanity.config.ts               projectId, dataset, struktur "Content by Page", template
+├── sanity.config.ts               projectId, dataset, struktur "Konten Website", template
 ├── sanity.cli.ts                  studioHost: samsaragroup
 ```
 
@@ -761,7 +761,7 @@ Semua read-only dan tanpa secret. `ci.yml` memakai Node dari `.nvmrc`. `client.t
 
 **I. Ganti koordinat peta** → Studio → dokumen brand → grup **7 - Location & Map** → **Map Latitude** / **Map Longitude** / **Map Zoom**. Kelima brand sudah punya koordinat.
 
-**J. Ubah pengelompokan dropdown BRANDS** → Studio → **BRANDS Dropdown** (`brandNav`).
+**J. Ubah pengelompokan dropdown BRANDS** → Studio → **Menu Header BRANDS** (`brandNav`).
 
 **K. Atur ulang tombol brand** → Studio → dokumen brand → **Action Buttons** (`ctas`). Urut array = urut tampil. Lihat aturan di §8.2.
 
@@ -971,7 +971,7 @@ Menambah brand cukup lewat CMS. Yang **otomatis** menyesuaikan: halaman `/<slug>
 
 | Langkah | Di mana |
 |---|---|
-| 1. Buat dokumen `world` — Name, Slug, **Card Image (wajib)**, Tagline, Speciality, konten (intro/specs/features/menu/map), tombol | Studio → *Brands & Brand Pages — World* |
+| 1. Buat dokumen `world` — Name, Slug, **Card Image (wajib)**, Tagline, Speciality, konten (intro/specs/features/menu/map), tombol | Studio → *Halaman Brand* |
 | 2. `status = Active`, `featured = true` | dokumen `world` |
 | 3. Slug jangan salah satu dari `samsara`, `svarga`, `acasa`, `outpace`, `grove` | schema menolak sendiri |
 

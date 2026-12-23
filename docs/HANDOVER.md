@@ -58,7 +58,7 @@ Dokumen ini untuk orang atau agency yang mengambil alih website. Baca juga:
 
 ## 1a. Di mana mengubah apa — halaman brand
 
-Semua lewat **Studio → Brands & Brand Pages — World → pilih brand**. Tidak ada lagi teks brand yang perlu diubah di kode.
+Semua lewat **Studio → Halaman Brand → pilih brand**. Tidak ada lagi teks brand yang perlu diubah di kode.
 
 | Yang ingin diubah | Field |
 |---|---|

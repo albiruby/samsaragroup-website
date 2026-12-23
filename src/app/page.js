@@ -33,7 +33,7 @@ export async function generateMetadata() {
  */
 const HOME_DEFAULTS = {
   heroImageUrl: "/ASSETS-SAMSARA/ambience/DSC08930.webp",
-  heroImageAlt: "Sams Group",
+  heroImageAlt: "Shelves displaying a collection of vinyl records at Samsara",
   heroLine1: "EVERY SOUL",
   heroLine2: "FINDS ITS GROUND.",
   aboutEyebrow: "ABOUT US",
