@@ -122,7 +122,8 @@ export default function MenuFlipbook({ images = [], heading = "MENU" }) {
         width: size.width,
         height: size.height,
         size: "stretch",
-        minWidth: isLandscape ? 280 : 340,
+        // Never wider than the frame, or a 320px phone would scroll sideways.
+        minWidth: Math.min(isLandscape ? 280 : 340, frameRef.current?.clientWidth || 280),
         maxWidth: isLandscape ? 512 : 760,
         minHeight: isLandscape ? 220 : 480,
         maxHeight: 1080,

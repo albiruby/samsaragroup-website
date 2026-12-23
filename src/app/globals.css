@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* A large screen driven by a mouse. Phones and tablets get their own layout instead
+   of one that depends on hovering. */
+@custom-variant pointer-desktop (@media (hover: hover) and (pointer: fine) and (min-width: 1024px));
+
 @theme {
   --color-primary: #000000;
   --color-on-primary: #ffffff;
@@ -50,11 +54,11 @@
   --text-title-lg: 20px;
   --text-title-md: 16px;
   --text-body-lg: 17px;
-  --text-body-md: 15px;
-  --text-body-sm: 13px;
-  --text-label-md: 12px;
-  --text-label-sm: 11px;
-  --text-label-caps-sm: 11px;
+  --text-body-md: 16px;
+  --text-body-sm: 14px;
+  --text-label-md: 13px;
+  --text-label-sm: 12px;
+  --text-label-caps-sm: 12px;
   --text-label-uppercase: 11px;
   --text-caption: 13px;
 }
@@ -198,39 +202,50 @@
 /* Hanya transform, tanpa opacity. Elemen yang mulai pada opacity 0 baru dihitung
    sebagai LCP setelah animasi memudar selesai, dan itu menahan LCP judul hero
    ~1,3 detik. Dengan opacity tetap 1, judul langsung terhitung saat dicat. */
-.hero-stagger > * { animation: heroRise 700ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both; }
+.hero-stagger > :not(h1) { animation: heroRise 700ms cubic-bezier(0.22, 1, 0.36, 1) 350ms both; }
 @keyframes heroRise { from { transform: translateY(20px); } to { transform: none; } }
+
+/* Home headline: each line slides up from behind its own edge, once the loading
+   screen has cleared. */
+.line-mask { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.line-rise {
+  display: block;
+  animation: lineRise 900ms cubic-bezier(0.22, 1, 0.36, 1) calc(200ms + var(--line, 0) * 110ms) both;
+}
+@keyframes lineRise { from { transform: translateY(110%); } to { transform: none; } }
+
+/* Brands: the photos are there at once, the logos appear over them one by one. */
+.logo-in { animation: logoIn 900ms ease-out calc(150ms + var(--i, 0) * 130ms) both; }
+@keyframes logoIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Career: the photo eases back into its frame. */
+.photo-settle { animation: photoSettle 1600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes photoSettle { from { transform: scale(1.07); } to { transform: none; } }
+
+/* About: a hairline that ScrollReveal can draw from left to right. */
+.draw-line { position: relative; }
+.draw-line::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 1px;
+  background: var(--color-outline-variant); transform-origin: left;
+}
+
+/* Set by ScrollReveal.js on blocks that are still below the screen. */
+.reveal-wait { opacity: 0; }
+@media print { .reveal-wait { opacity: 1; } }
 
 .marquee-track { display: flex; width: max-content; animation: marqueeScroll 40s linear infinite; }
 .marquee-track:hover { animation-play-state: paused; }
 .marquee-content { display: flex; gap: 1.5rem; padding-right: 1.5rem; }
-.marquee-track, .logo-marquee-track { -webkit-user-select: none; user-select: none; touch-action: pan-y; }
-.marquee-track img, .logo-marquee-track img { -webkit-user-drag: none; user-select: none; }
+.marquee-track { -webkit-user-select: none; user-select: none; touch-action: pan-y; }
+.marquee-track img { -webkit-user-drag: none; user-select: none; }
 .marquee-item { flex-shrink: 0; width: 240px; height: 160px; overflow: hidden; }
 @media (min-width: 768px) { .marquee-item { width: 320px; height: 220px; } }
 @keyframes marqueeScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
-.logo-marquee-track { display: flex; width: max-content; animation: marqueeScroll 30s linear infinite; }
-.logo-marquee-track:hover { animation-play-state: paused; }
-.logo-marquee-content { display: flex; align-items: center; gap: 4rem; padding-right: 4rem; }
-.logo-marquee-repeat { display: flex; align-items: center; gap: 4rem; }
-.logo-marquee-item { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 
 /* Search inputs use one custom clear control, not the browser's extra button. */
 .search-input::-webkit-search-cancel-button,
 .search-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
-
-/* Footer marquee: fade the clipped edges instead of cutting a logo in half. */
-.logo-marquee-fade {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
-}
-@media (max-width: 767px) {
-  .logo-marquee-fade {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -240,7 +255,7 @@
     scroll-behavior: auto !important;
   }
   .marquee-track { animation-duration: 20s !important; }
-  .hero-stagger > * { animation: none; }
+  .hero-stagger > *, .line-rise, .logo-in, .photo-settle { animation: none; }
   .img-hover img, .img-hover-strong img, .img-zoom-out img {
     transform: none !important;
     filter: none !important;

@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import BrandMarquee from "./BrandMarquee";
 import { useBrandNav } from "./BrandsProvider.jsx";
 import { footerNav, footerSocial } from "@/lib/nav";
 
-const navLinkClass =
-  "inline-flex min-h-[44px] items-center font-body text-body-md text-on-surface transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2";
+/** A longer list would push the rest of the footer away; /brands has them all. */
+const MAX_BRANDS = 6;
 
-const legalLinkClass =
-  "inline-flex min-h-[44px] items-center font-label text-label-sm tracking-wide text-on-surface-variant transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2";
+const focusClass =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-warm-sand focus-visible:outline-offset-2";
+
+const linkClass = `inline-flex min-h-[44px] items-center font-body text-body-md text-white/75 transition-colors hover:text-white ${focusClass}`;
 
 function ArrowUp() {
   return (
@@ -32,68 +33,88 @@ function scrollToTop() {
   window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
 }
 
+/** Every public brand once; the header category stands in for a missing tagline. */
+function listBrands(categories) {
+  const seen = new Set();
+  return categories
+    .flatMap((category) =>
+      (category.brands ?? []).map((brand) => ({ ...brand, category: category.name }))
+    )
+    .filter((brand) => !seen.has(brand.slug) && seen.add(brand.slug));
+}
+
 export default function Footer() {
-  const { all: allBrands } = useBrandNav();
+  const { categories } = useBrandNav();
+  const brands = listBrands(categories);
   const year = new Date().getFullYear();
 
   return (
-    <footer className="w-full bg-surface-container-low border-t border-outline-variant">
-      <div className="mx-auto w-full max-w-[1520px] px-6 lg:px-10">
-        <div className="flex flex-col gap-1 py-3 md:flex-row md:items-center md:justify-between md:gap-8 md:py-4">
-          <p className="font-display text-[22px] md:text-[26px] uppercase leading-none tracking-tight text-on-surface">
-            Places. Experiences. Stories.
-          </p>
+    <footer className="w-full bg-charcoal text-white">
+      <div className="mx-auto grid w-full max-w-[1920px] gap-8 px-6 py-10 lg:grid-cols-2 lg:gap-16 lg:px-10 lg:py-12">
+        <p className="font-display text-[32px] leading-[1.15] tracking-[-0.01em] lg:text-headline-lg">
+          <span className="block">Places.</span>
+          <span className="block">Experiences.</span>
+          <span className="block">Stories.</span>
+        </p>
 
-          <nav aria-label="Footer">
-            <ul className="flex flex-wrap items-center gap-x-5 sm:gap-x-7">
-              {footerNav.explore.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className={navLinkClass}>
-                    {item.label}
+        {brands.length ? (
+          <nav aria-label="Brands">
+            <ul className="border-t border-white/20">
+              {brands.slice(0, MAX_BRANDS).map((brand) => (
+                <li key={brand.slug} className="border-b border-white/20">
+                  <Link
+                    href={brand.href}
+                    className={`group flex min-h-[44px] items-center justify-between gap-6 py-1.5 ${focusClass}`}
+                  >
+                    <span className="font-body text-body-lg font-medium">{brand.label}</span>
+                    <span className="text-right font-body text-body-sm text-white/65 transition-colors group-hover:text-white">
+                      {brand.tagline || brand.category}
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
+            {brands.length > MAX_BRANDS ? (
+              <Link href="/brands" className={`${linkClass} mt-2`}>
+                See all {brands.length} brands
+              </Link>
+            ) : null}
           </nav>
-        </div>
+        ) : null}
       </div>
 
-      <div className="w-full py-4 border-y border-outline-variant">
-        <div className="logo-marquee-fade overflow-hidden">
-          <BrandMarquee brands={allBrands} data-cursor="DRAG" />
-        </div>
-      </div>
-
-      <div className="mx-auto w-full max-w-[1520px] px-6 lg:px-10">
-        <div className="flex flex-col gap-0 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-          <p className="font-label text-label-sm text-on-surface-variant tracking-wide">
-            &copy; {year} Samsara Group
-          </p>
-
-          <div className="flex items-center gap-x-4">
-            {footerSocial.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={legalLinkClass}
-              >
-                {item.label}
-              </a>
+      <div className="mx-auto w-full max-w-[1920px] px-6 lg:px-10"><div className="flex flex-col gap-1 border-t border-white/20 py-3 md:flex-row md:items-center md:justify-between md:gap-8">
+        <nav aria-label="Footer">
+          <ul className="flex flex-wrap items-center gap-x-6 lg:gap-x-8">
+            {footerNav.explore.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className={linkClass}>
+                  {item.label}
+                </Link>
+              </li>
             ))}
+            {footerSocial.map((item) => (
+              <li key={item.href}>
+                <a href={item.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-            <button
-              type="button"
-              onClick={scrollToTop}
-              aria-label="Back to top"
-              className="inline-flex h-11 w-11 items-center justify-center text-on-surface-variant transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
-            >
-              <ArrowUp />
-            </button>
-          </div>
+        <div className="flex items-center justify-between gap-4">
+          <p className="font-body text-body-sm text-white/65">&copy; {year} Samsara Group</p>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Back to top"
+            className={`inline-flex h-11 w-11 items-center justify-center text-white/75 transition-colors hover:text-white ${focusClass}`}
+          >
+            <ArrowUp />
+          </button>
         </div>
-      </div>
+      </div></div>
     </footer>
   );
 }

@@ -2,11 +2,8 @@ import { openGraphFor, siteUrl } from "@/lib/site";
 import { headers } from "next/headers";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import ScrollReveal from "@/components/ScrollReveal";
-import TextClipReveal from "@/components/TextClipReveal";
+import PageTitle from "@/components/PageTitle";
 import CareerList from "@/components/CareerList.jsx";
-import { getBrandNav } from "@/sanity/lib/brands";
-import BrandMarquee from "@/components/BrandMarquee";
 import { getCareers, getCareerPage } from "@/sanity/lib/queries";
 import { jsonLdHtml } from "@/lib/jsonld";
 import { jobPostingSchema } from "@/lib/job-posting";
@@ -22,7 +19,6 @@ const DEFAULT = {
   title: "Be part of our mission",
   intro:
     "We're looking for passionate people to join us on our mission. We value flat hierarchies, clear communication, and full ownership and responsibility.",
-  showBrandStrip: true,
   positionsHeading: "Currently open positions",
   emptyEyebrow: "",
   emptyHeadline: "No open positions right now",
@@ -62,10 +58,9 @@ export async function generateMetadata() {
 }
 
 export default async function CareerPageRoute() {
-  const [page, { jobs, unavailable }, brandNav] = await Promise.all([
+  const [page, { jobs, unavailable }] = await Promise.all([
     getCareerPage(),
     getCareers(),
-    getBrandNav(),
   ]);
   const nonce = (await headers()).get("x-nonce");
 
@@ -73,7 +68,6 @@ export default async function CareerPageRoute() {
     eyebrow: page?.eyebrow || DEFAULT.eyebrow,
     title: page?.title || DEFAULT.title,
     intro: page?.intro || DEFAULT.intro,
-    showBrandStrip: page?.showBrandStrip !== false,
     positionsHeading: page?.positionsHeading || DEFAULT.positionsHeading,
     emptyEyebrow: page?.emptyEyebrow || "",
     emptyHeadline: page?.emptyHeadline || DEFAULT.emptyHeadline,
@@ -121,103 +115,74 @@ export default async function CareerPageRoute() {
       />
       <Header />
 
-      <section className="bg-surface pt-28 pb-12 max-w-[1520px] mx-auto px-6 lg:px-10 lg:pt-36">
-        <ScrollReveal>
-          {copy.eyebrow ? (
-            <span className="mb-4 block text-label-caps-sm uppercase tracking-[0.2em] text-on-surface-variant">
-              {copy.eyebrow}
-            </span>
-          ) : null}
-          <TextClipReveal>
-            <h1 className="text-display-md-mobile md:text-display-md font-display uppercase leading-[0.95] text-on-surface">
-              {copy.title}
-            </h1>
-          </TextClipReveal>
+      <section className="mx-auto grid w-full max-w-[1920px] items-center gap-x-16 gap-y-8 bg-surface px-6 pb-12 pt-28 lg:grid-cols-2 lg:px-10 lg:pb-16 lg:pt-32">
+        <div>
+          {copy.eyebrow ? <p className="mb-3 font-body text-body-md text-on-surface-variant">{copy.eyebrow}</p> : null}
+          <PageTitle>{copy.title}</PageTitle>
           {copy.intro ? (
-            <p className="mt-6 max-w-2xl text-body-md text-on-surface-variant leading-relaxed">
+            <p className="mt-6 max-w-[60ch] font-body text-body-lg leading-relaxed text-on-surface">
               {copy.intro}
             </p>
           ) : null}
-        </ScrollReveal>
+        </div>
+        <div className="overflow-hidden">
+          <img
+            src="/ASSETS-SAMSARA/ambience/DSC08998.webp"
+            alt="The coffee bar at Samsara"
+            width={1920}
+            height={1280}
+            fetchPriority="high"
+            className="photo-settle aspect-[3/2] w-full object-cover"
+          />
+        </div>
       </section>
 
-      {copy.showBrandStrip && brandNav.all.length ? (
-        <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-16">
-          <ScrollReveal>
-            {/*
-              Same rolling logo band as the footer, on a rounded light panel: the CMS
-              logos are the black artwork, so they sit directly on the surface with no
-              filter.
-            */}
-            <div className="overflow-hidden rounded-3xl border border-outline-variant bg-surface-container-low py-8 lg:py-10">
-              <BrandMarquee
-                brands={brandNav.all}
-                logoClassName="h-8 w-auto object-contain lg:h-10"
-                nameClassName="font-display text-lg uppercase tracking-wide text-on-surface lg:text-xl"
-                data-cursor="DRAG"
-              />
-            </div>
-          </ScrollReveal>
-        </section>
-      ) : null}
-
-      {unavailable ? (
-        <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-28">
-          <p className="border border-outline-variant p-6 text-body-md text-on-surface-variant">
+      <section className={noOpenPositions || unavailable ? "bg-surface-container" : "bg-surface"}>
+        <div className="mx-auto w-full max-w-[1920px] px-6 py-12 lg:px-10 lg:py-16">
+        {unavailable ? (
+          <p className="max-w-[60ch] text-body-lg leading-relaxed text-on-surface">
             Daftar lowongan sedang tidak dapat dimuat. Silakan hubungi kami langsung untuk
             informasi posisi yang terbuka.
           </p>
-        </section>
-      ) : noOpenPositions ? (
-        <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-28">
-          <ScrollReveal>
-            <div className="border border-outline-variant bg-surface-container-low px-6 py-12 sm:px-10 lg:px-16 lg:py-16">
-              {copy.emptyEyebrow ? (
-                <span className="mb-4 block text-label-caps-sm uppercase tracking-[0.2em] text-on-surface-variant">
-                  {copy.emptyEyebrow}
-                </span>
-              ) : null}
-              <h2 className="max-w-3xl font-display text-headline-lg-mobile uppercase leading-[0.95] text-on-surface md:text-headline-lg">
-                {copy.emptyHeadline}
-              </h2>
+        ) : noOpenPositions ? (
+          <div className="grid gap-x-16 gap-y-5 lg:grid-cols-2">
+            <div>
+              {copy.emptyEyebrow ? <p className="mb-3 font-body text-body-md text-on-surface-variant">{copy.emptyEyebrow}</p> : null}
+              <h2 className="text-balance font-display text-[clamp(24px,7vw,32px)] uppercase leading-[1.1] tracking-[-0.01em] text-on-surface lg:text-[36px]">{copy.emptyHeadline}</h2>
+            </div>
+            <div>
               {copy.emptyMessage ? (
-                <p className="mt-6 max-w-2xl text-body-md leading-relaxed text-on-surface-variant">
-                  {copy.emptyMessage}
-                </p>
+                <p className="text-body-lg leading-relaxed text-on-surface">{copy.emptyMessage}</p>
+              ) : null}
+              {copy.applyNote ? (
+                <p className="mt-2 text-body-md leading-relaxed text-on-surface-variant">{copy.applyNote}</p>
               ) : null}
               {applyUrl ? (
                 <a
                   href={applyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-10 inline-flex items-center justify-center gap-3 rounded-md border border-on-surface px-8 py-4 text-label-caps-sm uppercase tracking-widest text-on-surface transition-colors hover:bg-on-surface hover:text-surface"
+                  className="mt-5 inline-flex min-h-[48px] items-center bg-primary px-7 font-body text-body-md text-on-primary transition-colors hover:bg-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
                 >
-                  {copy.emptyCtaLabel || "Send us a note"}
+                  {copy.emptyCtaLabel}
                 </a>
               ) : null}
-              {copy.applyNote ? (
-                <p className="mt-8 text-body-sm text-on-surface-variant">{copy.applyNote}</p>
-              ) : null}
             </div>
-          </ScrollReveal>
-        </section>
-      ) : (
-        <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-28">
-          <ScrollReveal>
-            <h2 className="mb-8 text-headline-sm font-display uppercase tracking-wide text-on-surface">
-              {copy.positionsHeading}
-            </h2>
-          </ScrollReveal>
-
-          <CareerList
-            jobs={jobs}
-            applyUrl={applyUrl}
-            emptyMessage={copy.emptyMessage}
-            applyNote={copy.applyNote}
-            defaultPostedAt={defaultPostedAt}
-          />
-        </section>
-      )}
+          </div>
+        ) : (
+          <>
+            <h2 className="mb-6 text-balance font-display text-[clamp(24px,7vw,32px)] uppercase leading-[1.1] tracking-[-0.01em] text-on-surface lg:text-[36px]">{copy.positionsHeading}</h2>
+            <CareerList
+              jobs={jobs}
+              applyUrl={applyUrl}
+              emptyMessage={copy.emptyMessage}
+              applyNote={copy.applyNote}
+              defaultPostedAt={defaultPostedAt}
+            />
+          </>
+        )}
+        </div>
+      </section>
 
       <Footer />
     </>

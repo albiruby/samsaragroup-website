@@ -1,12 +1,14 @@
-import { openGraphFor, safeUrl, siteUrl } from "@/lib/site";
+import { openGraphFor, siteUrl } from "@/lib/site";
 import Link from "next/link";
 import { headers } from "next/headers";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import ScrollReveal from "@/components/ScrollReveal";
-import TextClipReveal from "@/components/TextClipReveal";
+import BrandGrid from "@/components/BrandGrid";
+import PageTitle from "@/components/PageTitle";
+import EventList from "@/components/EventList";
+import { footerSocial } from "@/lib/nav";
+import { getBrandCards } from "@/sanity/lib/brands";
 import { getEvents, getEventsPage } from "@/sanity/lib/queries";
-import { sizedUrl } from "@/sanity/lib/image";
 import { jsonLdHtml } from "@/lib/jsonld";
 
 /** Served from the CMS so an editor can change the title and description without a deploy. */
@@ -24,9 +26,13 @@ export async function generateMetadata() {
   };
 }
 
+const emptyLinkClass =
+  "inline-flex min-h-[48px] items-center border border-on-surface px-7 font-body text-body-md text-on-surface transition-colors hover:bg-on-surface hover:text-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2";
+
 export default async function EventsPage() {
   const [events, pageDoc] = await Promise.all([getEvents(), getEventsPage()]);
   const nonce = (await headers()).get("x-nonce");
+  const brands = events.length ? [] : await getBrandCards();
   const eyebrow = pageDoc?.eyebrow || "UPCOMING";
   const headline = pageDoc?.title || "EVENTS";
   const emptyMessage = pageDoc?.emptyMessage || "No upcoming events at this time.";
@@ -64,81 +70,46 @@ url: siteUrl("/events"),
       />
       <Header />
 
-      <section className="bg-surface pt-28 pb-16 max-w-[1520px] mx-auto px-6 lg:px-10">
-        <ScrollReveal>
-          <span className="mb-4 block text-label-caps-sm uppercase tracking-[0.2em] text-on-surface-variant">{eyebrow}</span>
-          <TextClipReveal>
-            <h1 className="text-display-md-mobile md:text-display-md font-display uppercase leading-[0.95] text-on-surface">{headline}</h1>
-          </TextClipReveal>
-        </ScrollReveal>
-      </section>
+      <section className="mx-auto w-full max-w-[1920px] px-6 lg:px-10 bg-surface pb-12 pt-28 lg:pb-16 lg:pt-32">
+        <p className="mb-4 font-body text-body-md text-on-surface-variant">{eyebrow}</p>
+        <PageTitle className="mb-6 lg:mb-8">{headline}</PageTitle>
 
-      <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-28">
         {events.length === 0 ? (
-          <ScrollReveal>
-            <p className="text-body-md text-on-surface-variant">{emptyMessage}</p>
-          </ScrollReveal>
-        ) : (
-          <div className="space-y-8">
-            {events.map((event) => {
-              const href = safeUrl(event.link);
-              const isExternal = Boolean(href);
-              const Wrapper = href ? Link : "div";
-              const wrapperProps = href
-                ? { href, target: "_blank", rel: "noopener noreferrer" }
-                : {};
-              return (
-                <ScrollReveal key={event._id}>
-                  <Wrapper {...wrapperProps} data-cursor="VIEW" className="block group">
-                    <article className="relative overflow-hidden bg-surface-container-low border border-outline-variant transition-colors hover:border-outline">
-                      <div className="flex flex-col md:flex-row">
-                        <div className="img-hover-strong w-full md:w-2/5 aspect-[16/10] md:aspect-auto md:min-h-[360px]">
-                          {event.image && (
-                            <img src={sizedUrl(event.image, 1100)} alt={event.title} className="h-full w-full object-cover" />
-                          )}
-                        </div>
-                        <div className="flex w-full md:w-3/5 flex-col justify-center p-8 md:p-12">
-                          <div className="mb-4 flex flex-wrap items-center gap-4">
-                            <span className="text-label-caps-sm uppercase tracking-[0.2em] text-terracotta">{event.category}</span>
-                            {event.date && (
-                              <span className="text-label-caps-sm uppercase tracking-wider text-on-surface-variant">{event.date}</span>
-                            )}
-                            {event.time && (
-                              <span className="text-body-sm text-on-surface-variant/70">{event.time}</span>
-                            )}
-                          </div>
-                          <h2 className="mb-3 text-headline-md md:text-headline-lg font-display uppercase leading-tight text-on-surface">{event.title}</h2>
-                          {event.location && (
-                            <p className="text-body-sm text-on-surface-variant/70 mb-4">{event.location}</p>
-                          )}
-                          {event.description && (
-                            <p className="text-body-sm text-on-surface-variant leading-relaxed mb-6 max-w-xl">{event.description}</p>
-                          )}
-                          <div className="flex flex-wrap items-center gap-4 mb-6 text-body-sm text-on-surface-variant/70">
-                            {event.capacity && (
-                              <span>Capacity: {event.capacity}</span>
-                            )}
-                            {event.entry && (
-                              <span>Entry: {event.entry}</span>
-                            )}
-                          </div>
-                          {isExternal && (
-                            <div className="flex flex-wrap gap-3">
-                              <span className="inline-flex items-center gap-3 bg-primary px-8 py-4 text-label-caps-sm uppercase tracking-widest text-on-primary transition-colors hover:bg-primary-container">
-                                VISIT
-                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M1 6h10M7 2l4 4-4 4" /></svg>
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </article>
-                  </Wrapper>
-                </ScrollReveal>
-              );
-            })}
+          <div className="grid gap-x-16 gap-y-6 border-y border-outline-variant py-8 lg:grid-cols-[1fr_auto] lg:items-center">
+            <p className="font-display text-headline-sm leading-tight text-on-surface">
+              {emptyMessage}
+            </p>
+            <div className="flex flex-wrap gap-3">
+              {brands.length ? null : (
+                <Link href="/brands" className={emptyLinkClass}>
+                  Explore our brands
+                </Link>
+              )}
+              {footerSocial.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={emptyLinkClass}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
           </div>
+        ) : (
+          <EventList events={events} />
         )}
+
+        {brands.length ? (
+          <div className="mt-12 lg:mt-16">
+            <h2 className="mb-6 font-display text-headline-sm uppercase leading-tight text-on-surface lg:mb-8 lg:text-[36px]">
+              Visit our places
+            </h2>
+            <BrandGrid brands={brands} motion="rise" />
+          </div>
+        ) : null}
       </section>
 
       <Footer />

@@ -308,19 +308,20 @@ export default function MobileMenu({ isOpen, onClose }) {
                       key={brand.href}
                       href={brand.href}
                       onClick={handleClose}
-                      className="group flex min-h-[52px] items-center justify-between gap-4 border-b border-white/5 py-3.5 text-left"
+                      style={{ "--brand": brand.color }}
+                      className="group flex min-h-[56px] items-center justify-between gap-4 border-b border-white/10 px-4 py-3 text-left transition-colors hover:bg-(--brand) active:bg-(--brand)"
                     >
                       <span className="min-w-0">
-                        <span className="block text-[12px] font-bold uppercase tracking-[0.2em] text-white">
+                        <span className="block font-body text-body-lg font-medium text-white">
                           {brand.label}
                         </span>
                         {brand.speciality && (
-                          <span className="mt-0.5 block text-[11px] italic text-white/55">
+                          <span className="mt-0.5 block text-[13px] text-white">
                             {brand.speciality}
                           </span>
                         )}
                       </span>
-                      <Chevron className="h-3 w-3 shrink-0 text-white/25 transition-colors group-hover:text-white/60" />
+                      <Chevron className="h-3 w-3 shrink-0 text-white" />
                     </Link>
                   ))}
                 </div>
@@ -332,17 +333,18 @@ export default function MobileMenu({ isOpen, onClose }) {
                         key={`${brand.category}-${brand.href}`}
                         href={brand.href}
                         onClick={handleClose}
-                        className="group flex min-h-[52px] items-center justify-between gap-4 border-b border-white/5 py-3.5 text-left"
+                        style={{ "--brand": brand.color }}
+                      className="group flex min-h-[56px] items-center justify-between gap-4 border-b border-white/10 px-4 py-3 text-left transition-colors hover:bg-(--brand) active:bg-(--brand)"
                       >
                         <span className="min-w-0">
-                          <span className="block text-[12px] font-bold uppercase tracking-[0.2em] text-white">
+                          <span className="block font-body text-body-lg font-medium text-white">
                             {brand.label}
                           </span>
-                          <span className="mt-0.5 block text-[11px] italic text-white/55">
+                          <span className="mt-0.5 block text-[13px] text-white">
                             {brand.speciality}
                           </span>
                         </span>
-                        <span className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-white/55">
+                        <span className="shrink-0 text-[13px] text-white">
                           {brand.category}
                         </span>
                       </Link>
@@ -360,18 +362,19 @@ export default function MobileMenu({ isOpen, onClose }) {
                       key={cat.name}
                       type="button"
                       onClick={() => openCategory(cat)}
-                      className="group flex min-h-[52px] w-full items-center justify-between gap-4 border-b border-white/5 py-3.5 text-left"
+                      style={cat.brands.length === 1 ? { "--brand": cat.brands[0].color } : undefined}
+                      className="group flex min-h-[56px] w-full items-center justify-between gap-4 border-b border-white/10 px-4 py-3 text-left transition-colors hover:bg-(--brand,transparent) active:bg-(--brand,transparent)"
                     >
-                      <span className="min-w-0 text-[12px] uppercase tracking-[0.2em] text-white/80 transition-colors group-hover:text-white">
+                      <span className="min-w-0 text-body-md text-white">
                         {cat.name}
                       </span>
                       <span className="flex shrink-0 items-center gap-3">
                         {cat.brands.length > 1 && (
-                          <span className="text-[10px] tracking-[0.12em] text-white/55">
+                          <span className="text-[13px] text-white">
                             {cat.brands.length}
                           </span>
                         )}
-                        <Chevron className="h-3 w-3 text-white/35" />
+                        <Chevron className="h-3 w-3 text-white" />
                       </span>
                     </button>
                   ))}

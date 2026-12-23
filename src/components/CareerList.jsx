@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import ScrollReveal from "@/components/ScrollReveal";
 import { safeUrl } from "@/lib/site";
 
 const TYPE_LABELS = {
@@ -80,7 +79,7 @@ export default function CareerList({
   return (
     <>
       {departments.length > 1 ? (
-        <div className="flex flex-wrap gap-2 pb-8" role="group" aria-label="Filter lowongan per departemen">
+        <div className="flex flex-wrap gap-2 pb-6" role="group" aria-label="Filter lowongan per departemen">
           {departments.map((f) => {
             const active = filter === f.value;
             const count =
@@ -93,14 +92,14 @@ export default function CareerList({
                 type="button"
                 onClick={() => setFilter(f.value)}
                 aria-pressed={active}
-                className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-5 text-label-caps-sm uppercase tracking-widest transition-colors ${
+                className={`inline-flex min-h-[44px] items-center gap-2 border px-4 font-body text-body-md transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2 ${
                   active
                     ? "border-primary bg-primary text-on-primary"
-                    : "border-outline-variant text-on-surface-variant hover:border-primary hover:text-on-surface"
+                    : "border-outline-variant text-on-surface hover:border-on-surface"
                 }`}
               >
                 {f.label}
-                <span className={active ? "text-on-primary/70" : "text-on-surface-variant/70"}>
+                <span className={active ? "text-on-primary/75" : "text-on-surface-variant"}>
                   {count}
                 </span>
               </button>
@@ -115,112 +114,71 @@ export default function CareerList({
         </p>
       ) : null}
 
-      <div className="flex flex-col">
+      <div className="border-t border-outline-variant">
         {visible.map((job) => {
           const href = safeUrl(job.applyUrl) || safeUrl(groupApplyUrl);
-          const postedLabel = formatPostedAt(job.postedAt || defaultPostedAt);
+          const postedAt = job.postedAt || defaultPostedAt;
+          const postedLabel = formatPostedAt(postedAt);
+          const facts = [
+            TYPE_LABELS[job.employmentType] || job.employmentType,
+            job.location,
+            job.brand,
+          ].filter(Boolean);
           return (
             <article
               key={job._id}
-              className="border-t border-outline-variant py-8 last:border-b"
+              className="grid gap-x-16 gap-y-5 border-b border-outline-variant py-8 lg:py-10 lg:grid-cols-[1fr_1.6fr_auto]"
             >
-              <ScrollReveal>
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-stretch sm:justify-between">
-                  <div className="min-w-0">
-                    <div className="mb-2 flex flex-wrap items-center gap-2">
-                      {job.isUrgent ? (
-                        <span className="border border-terracotta px-3 py-1 text-label-caps-sm uppercase tracking-widest text-terracotta">
-                          Urgent
-                        </span>
-                      ) : null}
-                      {job.department ? (
-                        <span className="text-label-caps-sm uppercase tracking-widest text-on-surface-variant">
-                          {job.department}
-                        </span>
-                      ) : null}
-                    </div>
+              <div className="min-w-0">
+                {job.isUrgent ? (
+                  <p className="mb-2 font-body text-body-sm font-medium text-terracotta">Urgent</p>
+                ) : null}
+                <h3 className="break-words font-display text-headline-sm uppercase leading-tight text-on-surface">
+                  {job.title}
+                </h3>
+                {job.department ? (
+                  <p className="mt-2 text-body-md text-on-surface">{job.department}</p>
+                ) : null}
+                {facts.length ? (
+                  <p className="mt-1 text-body-sm text-on-surface-variant">{facts.join(", ")}</p>
+                ) : null}
+                {postedLabel ? (
+                  <p className="mt-1 text-body-sm text-on-surface-variant">
+                    Posted at <time dateTime={postedAt}>{postedLabel}</time>
+                  </p>
+                ) : null}
+              </div>
 
-                    <h3 className="font-display text-title-lg uppercase text-on-surface">
-                      {job.title}
-                    </h3>
+              <div className="min-w-0 max-w-[62ch] text-body-md leading-relaxed text-on-surface-variant">
+                {job.summary ? <p className="text-on-surface">{job.summary}</p> : null}
+                {job.description ? <p className="mt-3">{job.description}</p> : null}
+                {job.requirements?.length ? (
+                  <ul className="mt-3 list-disc space-y-1 pl-5">
+                    {job.requirements.map((r, i) => (
+                      <li key={r._key || i}>{r.text}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
 
-                    {job.summary ? (
-                      <p className="mt-2 max-w-2xl text-body-md text-on-surface-variant leading-relaxed">
-                        {job.summary}
-                      </p>
-                    ) : null}
-
-                    {job.description ? (
-                      <p className="mt-3 max-w-2xl text-body-sm text-on-surface-variant leading-relaxed">
-                        {job.description}
-                      </p>
-                    ) : null}
-
-                    {job.requirements?.length ? (
-                      <ul className="mt-4 space-y-1">
-                        {job.requirements.map((r, i) => (
-                          <li
-                            key={r._key || i}
-                            className="text-body-sm text-on-surface-variant leading-relaxed"
-                          >
-                            {r.text}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {job.employmentType ? (
-                        <span className="inline-flex items-center rounded-full border border-outline-variant px-4 py-1.5 text-label-caps-sm uppercase tracking-widest text-on-surface-variant">
-                          {TYPE_LABELS[job.employmentType] || job.employmentType}
-                        </span>
-                      ) : null}
-                      {job.location ? (
-                        <span className="inline-flex items-center rounded-full border border-outline-variant px-4 py-1.5 text-label-caps-sm uppercase tracking-widest text-on-surface-variant">
-                          {job.location}
-                        </span>
-                      ) : null}
-                      {job.brand ? (
-                        <span className="inline-flex items-center rounded-full border border-outline-variant px-4 py-1.5 text-label-caps-sm uppercase tracking-widest text-on-surface-variant">
-                          {job.brand}
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <div className="flex shrink-0 flex-col items-end gap-4 sm:items-stretch">
-                    {postedLabel ? (
-                      <span className="inline-flex items-center gap-2 self-end rounded-full border border-outline-variant px-4 py-1.5 text-label-caps-sm uppercase tracking-widest text-on-surface-variant">
-                        Posted at
-                        <time dateTime={job.postedAt || defaultPostedAt}>{postedLabel}</time>
-                      </span>
-                    ) : null}
-
-                    {href ? (
-                      <div className="flex sm:flex-1 sm:items-center sm:justify-end">
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex shrink-0 items-center gap-2 py-3.5 font-label text-label-sm uppercase tracking-widest text-on-surface transition-colors hover:text-terracotta"
-                        >
-                          Apply
-                          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5">
-                            <path d="M3 7h8M7 3l4 4-4 4" />
-                          </svg>
-                        </a>
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-              </ScrollReveal>
+              {href ? (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Apply: ${job.title}`}
+                  className="inline-flex min-h-[48px] items-center justify-self-start bg-primary px-7 font-body text-body-md text-on-primary transition-colors hover:bg-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2 lg:self-start"
+                >
+                  Apply
+                </a>
+              ) : null}
             </article>
           );
         })}
       </div>
 
       {applyNote ? (
-        <p className="pt-10 text-body-sm text-on-surface-variant">{applyNote}</p>
+        <p className="pt-6 text-body-sm text-on-surface-variant">{applyNote}</p>
       ) : null}
     </>
   );

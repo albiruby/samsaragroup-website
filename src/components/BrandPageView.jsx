@@ -1,6 +1,5 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import ScrollReveal from "@/components/ScrollReveal";
 import TextClipReveal from "@/components/TextClipReveal";
 import HeroCarousel from "@/components/HeroCarousel";
 import ImageParallax from "@/components/ImageParallax";
@@ -12,6 +11,7 @@ import { ogImageUrl, sizedUrl } from "@/sanity/lib/image";
 import { jsonLdHtml } from "@/lib/jsonld";
 import { locationForWorld, mapsHref, waHref } from "@/lib/locations";
 import { siteUrl } from "@/lib/site";
+import { brandColor } from "@/lib/brand-colors";
 
 /**
  * Gallery uses one shape: a galleryItem with an image, optional alt, and a
@@ -53,8 +53,8 @@ function menuPanels(panels, brandName) {
 /** Shown only when a brand has no menu yet, instead of leaving a hole. */
 function MenuPlaceholder({ heading }) {
   return (
-    <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-28">
-      <ScrollReveal>
+    <section className="bg-surface max-w-[1920px] mx-auto px-6 lg:px-10 pb-14 lg:pb-20">
+      <div>
         <h2 className="mb-6 text-headline-sm font-display uppercase tracking-wide text-on-surface">
           {heading}
         </h2>
@@ -63,7 +63,7 @@ function MenuPlaceholder({ heading }) {
             Menu coming soon
           </p>
         </div>
-      </ScrollReveal>
+      </div>
     </section>
   );
 }
@@ -140,6 +140,7 @@ function localBusinessSchema({ world, config, name, location }) {
  * optional so a brand created purely from the CMS can use the same layout.
  */
 export default function BrandPageView({ world, config = {} }) {
+  const color = brandColor(config.slug || world?.slug?.current, world?.brandColor);
   const name = world?.name || config.name || "Brand";
   const h1Text = world?.heroTitle || name;
   const tagline = world?.tagline || config.tagline || "";
@@ -187,44 +188,36 @@ export default function BrandPageView({ world, config = {} }) {
       ) : null}
       <Header />
 
-      <section className="bg-surface pt-28 pb-16 max-w-[1520px] mx-auto px-6 lg:px-10">
-        <ScrollReveal>
-          <span className="mb-4 block text-label-caps-sm uppercase tracking-[0.2em] text-on-surface-variant">
-            {world?.heroEyebrow || "BRANDS"}
-          </span>
+      <section style={{ backgroundColor: color }} className="text-white">
+        <div className="mx-auto w-full max-w-[1920px] px-6 pb-8 pt-28 lg:px-10 lg:pb-10 lg:pt-32">
+          <p className="mb-4 font-body text-body-md">{world?.heroEyebrow || "BRANDS"}</p>
           {logoUrl ? (
-            <h1 className="h-12 md:h-16 w-fit">
+            <h1 className="h-12 w-fit md:h-16">
               <span className="sr-only">{h1Text}</span>
-              <img src={logoUrl} alt="" aria-hidden="true" className="h-full w-auto max-w-full object-contain object-left" />
+              <img src={logoUrl} alt="" aria-hidden="true" className="h-full w-auto max-w-full object-contain object-left brightness-0 invert" />
             </h1>
           ) : (
-            <TextClipReveal>
-              <h1 className="text-display-md-mobile md:text-display-md font-display uppercase leading-[0.95] text-on-surface wrap-anywhere">
-                {world?.heroTitle || name.toUpperCase()}
-              </h1>
-            </TextClipReveal>
+            <h1 className="font-display text-headline-lg-mobile uppercase leading-[1.05] wrap-anywhere md:text-headline-lg">
+              {world?.heroTitle || name.toUpperCase()}
+            </h1>
           )}
-          {tagline ? (
-            <p className="mt-6 max-w-lg text-body-md text-on-surface-variant leading-relaxed">
-              {tagline}
-            </p>
-          ) : null}
-        </ScrollReveal>
+          {tagline ? <p className="mt-4 max-w-lg text-body-lg leading-relaxed">{tagline}</p> : null}
+        </div>
       </section>
 
       {heroImages.length ? (
-        <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-16">
-          <ScrollReveal>
+        <section className="bg-surface max-w-[1920px] mx-auto px-6 lg:px-10 py-8 lg:py-10">
+          <div>
             <ImageParallax className="w-full">
               <HeroCarousel images={heroImages} />
             </ImageParallax>
-          </ScrollReveal>
+          </div>
         </section>
       ) : null}
 
       {features.length ? (
-        <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-16">
-          <ScrollReveal>
+        <section className="bg-surface max-w-[1920px] mx-auto px-6 lg:px-10 pb-12">
+          <div>
             {featuresHeading ? (
               <h2 className="mb-4 block text-label-caps-sm uppercase tracking-[0.2em] text-on-surface-variant">
                 {featuresHeading}
@@ -244,21 +237,21 @@ export default function BrandPageView({ world, config = {} }) {
                 </div>
               ))}
             </div>
-          </ScrollReveal>
+          </div>
         </section>
       ) : null}
 
-      <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-28">
+      <section className="bg-surface max-w-[1920px] mx-auto px-6 lg:px-10 pb-14 lg:pb-20">
         <div className={`grid gap-8 lg:gap-16 ${portraitUrl ? "lg:grid-cols-12" : ""}`}>
           <div className={portraitUrl ? "lg:col-span-7" : ""}>
-            <ScrollReveal>
-              <div className="space-y-12">
+            <div>
+              <div className="space-y-8">
                 {intro ? (
-                  <p className="text-body-md text-on-surface-variant leading-relaxed">{intro}</p>
+                  <p className="text-body-lg text-on-surface leading-relaxed">{intro}</p>
                 ) : null}
 
                 {specs.length ? (
-                  <div className="border-t border-outline-variant pt-8">
+                  <div className="border-t border-outline-variant pt-6">
                     <h2 className="mb-6 text-headline-sm font-display uppercase tracking-wide text-on-surface">
                       {specsHeading}
                     </h2>
@@ -278,47 +271,43 @@ export default function BrandPageView({ world, config = {} }) {
                   </div>
                 ) : null}
 
-                <BrandActions world={world} fallbacks={config.actions || []} />
+                <BrandActions color={color} world={world} fallbacks={config.actions || []} />
               </div>
-            </ScrollReveal>
+            </div>
           </div>
 
           {portraitUrl ? (
-            <div className="lg:col-span-5">
-              <ScrollReveal>
-                <div className="img-hover w-full aspect-[4/5]">
-                  <img
-                    src={portraitUrl}
-                    alt={name}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              </ScrollReveal>
+            <div className="img-hover relative aspect-[4/5] w-full lg:col-span-5 lg:aspect-auto lg:min-h-[480px]">
+              <img
+                src={portraitUrl}
+                alt={name}
+                className="absolute inset-0 h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
           ) : null}
         </div>
       </section>
 
       {panels.length ? (
-        <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-28">
-          <ScrollReveal>
+        <section className="bg-surface max-w-[1920px] mx-auto px-6 lg:px-10 pb-14 lg:pb-20">
+          <div>
             <TextClipReveal>
               <h2 className="mb-6 text-headline-sm font-display uppercase tracking-wide text-on-surface">
                 {world?.menuHeading || "MENU"}
               </h2>
             </TextClipReveal>
             <MenuGallery panels={panels} heading="" variant={world?.menuStyle || "auto"} />
-          </ScrollReveal>
+          </div>
         </section>
       ) : config.menuPlaceholder ? (
         <MenuPlaceholder heading={world?.menuHeading || "MENU"} />
       ) : null}
 
       {hasLocation ? (
-        <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-28">
-          <ScrollReveal>
+        <section className="bg-surface max-w-[1920px] mx-auto px-6 lg:px-10 pb-14 lg:pb-20">
+          <div>
             <TextClipReveal>
               <h2 className="mb-6 text-headline-sm font-display uppercase tracking-wide text-on-surface">
                 {world?.mapHeading || "FIND US"}
@@ -383,7 +372,7 @@ export default function BrandPageView({ world, config = {} }) {
                 </div>
               ) : null}
             </div>
-          </ScrollReveal>
+          </div>
         </section>
       ) : null}
 

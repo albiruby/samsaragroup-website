@@ -12,8 +12,8 @@ Tujuannya bukan legal advice, tetapi supaya pemilik berikutnya tahu mana yang bo
 
 | Font | Dipakai di | Lisensi | Bukti |
 |---|---|---|---|
-| Instrument Serif | Display/heading | SIL Open Font License 1.1 (Google Fonts) | `next/font/google` |
-| Red Hat Display | Body | SIL Open Font License 1.1 (Google Fonts) | `next/font/google` |
+| Besley | Display/heading | SIL Open Font License 1.1 (Google Fonts) | `next/font/google` |
+| Red Hat Text | Body, label, tombol | SIL Open Font License 1.1 (Google Fonts) | `next/font/google` |
 
 - Di-host sendiri lewat `next/font`; tidak ada permintaan ke Google saat runtime.
 - OFL mengizinkan penggunaan komersial dan self-hosting.
@@ -63,7 +63,7 @@ ASSETS-<BRAND>/logo/source/<brand>-black.*
 
 `source/` hanya berisi berkas asli yang tersedia; untuk Svarga dan Acasa sumber aslinya adalah WebP resolusi penuh.
 
-- Varian **black** dipakai di halaman, kartu, footer, dan strip Career (permukaan terang). Varian **white** disimpan untuk konteks gelap.
+- Varian **black** dipakai di halaman, kartu, dan strip Career (permukaan terang). Varian **white** disimpan untuk konteks gelap.
 - Logo adalah merek dagang pemilik; jangan mengubah proporsi/warna tanpa arahan brand.
 - Jangan mengunggah logo pihak ketiga ke Sanity.
 

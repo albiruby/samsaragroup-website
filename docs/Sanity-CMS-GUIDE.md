@@ -205,7 +205,7 @@ Field di sini yang mengatur brand muncul di mana-mana.
 | **Tagline** | Judul baris di dropdown BRANDS + teks di bawah judul halaman + kartu `/brands` | `The Listening Room` |
 | **Speciality** | Baris miring kecil di dropdown navigasi | `Vinyl - Dining - Culture` |
 | **Card Image** | Gambar kartu di `/brands`. Rasio ideal **potret 4:5** | foto interior |
-| **Brand Logo** | Logo brand di kartu, marquee footer, dan strip Career | logo PNG transparan (hitam untuk latar terang) |
+| **Brand Logo** | Logo brand di kartu `/brands`, halaman brand, dan strip Career | logo PNG transparan (hitam untuk latar terang) |
 
 **Tagline sekarang dipakai di 4 tempat:**
 
@@ -222,7 +222,7 @@ Jadi `tagline` itu field paling impactful di dokumen ini. **Wajib diisi.**
 > sudah **dihapus** dari schema. Tidak dipakai website lagi. Pengaturan baris
 > dropdown sekarang ada di dokumen **BRANDS Dropdown** — lihat [section 3.10](#310-tipe-dokumen-brandnav--isi-dropdown-brands).
 
-**Logo:** unggah varian **hitam** untuk halaman, kartu, footer, dan strip Career
+**Logo:** unggah varian **hitam** untuk halaman, kartu, dan strip Career
 (kartu meng-invert otomatis jadi putih). Kalau dikosongkan, website memakai teks
 nama. Outpace dan Grove sudah punya logo black/white di folder brand.
 
@@ -749,7 +749,7 @@ Setiap field `world`, grouped:
 
 **Identity** — `name`, `slug`
 
-**Listing & Navigation** — `tagline`, `speciality`, `image`, `logo`
+**Listing & Navigation** — `tagline`, `speciality`, `brandColor`, `image`, `logo`
 
 **Hero** — `heroEyebrow`, `heroTitle`, `gallery`
 

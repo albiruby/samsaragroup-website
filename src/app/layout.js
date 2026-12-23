@@ -1,7 +1,7 @@
 import { SITE_URL, openGraphFor, ogImages } from "@/lib/site";
 import "./globals.css";
 import { headers } from "next/headers";
-import { Instrument_Serif, Red_Hat_Display } from "next/font/google";
+import { Besley, Red_Hat_Text } from "next/font/google";
 import { BrandsProvider } from "@/components/BrandsProvider.jsx";
 import { getBrandNav } from "@/sanity/lib/brands";
 import ScrollProgressBar from "@/components/ScrollProgressBar";
@@ -12,14 +12,13 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 
 // Di-host sendiri saat build, jadi browser tidak lagi menunggu fonts.googleapis.com
 // (yang tadinya memblokir render 390 ms) dan tidak ada permintaan ke pihak ketiga.
-const fontDisplay = Instrument_Serif({
+const fontDisplay = Besley({
   subsets: ["latin"],
-  weight: "400",
   display: "swap",
   variable: "--font-display-loaded",
 });
 
-const fontBody = Red_Hat_Display({
+const fontBody = Red_Hat_Text({
   subsets: ["latin"],
   style: ["normal", "italic"],
   display: "swap",
@@ -53,7 +52,7 @@ export default async function RootLayout({ children }) {
   const brandNav = await getBrandNav();
 
   return (
-    <html lang="en" className={`${fontDisplay.variable} ${fontBody.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${fontDisplay.variable} ${fontBody.variable}`}>
       <head>
         <script
           type="application/ld+json"

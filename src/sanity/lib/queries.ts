@@ -51,7 +51,6 @@ type HomePageDoc = {
   heroImageAlt?: string;
   heroLine1?: string;
   heroLine2?: string;
-  aboutEyebrow?: string;
   aboutHeadingLine1?: string;
   aboutHeadingLine2?: string;
   aboutBody?: string;
@@ -78,7 +77,7 @@ export async function getHomePage(): Promise<HomePageDoc | null> {
     return await client.fetch(
       `*[_id == "homePage"][0]{
         heroImage, heroImageAlt, heroLine1, heroLine2,
-        aboutEyebrow, aboutHeadingLine1, aboutHeadingLine2, aboutBody,
+        aboutHeadingLine1, aboutHeadingLine2, aboutBody,
         aboutCtaLabel, aboutCtaHref, aboutImage, aboutImageAlt,
         brandsEyebrow, brandsHeading, brandsBody, brandsCounterLabel,
         "brands": brands[]->{ _id, "slug": slug.current },
@@ -105,8 +104,10 @@ const WORLD_CARD_PROJECTION = `{
   slug,
   tagline,
   speciality,
+  brandColor,
   logo,
   image,
+  "heroPhoto": coalesce(gallery[0].image, image),
   order,
   status,
   featured,
@@ -129,6 +130,7 @@ const WORLD_PROJECTION = `{
   image,
   gallery,
   speciality,
+  brandColor,
   logo,
   order,
   status,
@@ -265,7 +267,6 @@ type CareerPageDoc = {
   eyebrow?: string;
   title?: string;
   intro?: string;
-  showBrandStrip?: boolean;
   positionsHeading?: string;
   emptyEyebrow?: string;
   emptyHeadline?: string;
@@ -281,7 +282,7 @@ export async function getCareerPage(): Promise<CareerPageDoc | null> {
   try {
     return await client.fetch(
       `*[_id == "careerPage"][0] {
-        eyebrow, title, intro, showBrandStrip,
+        eyebrow, title, intro,
         positionsHeading, emptyEyebrow, emptyHeadline, emptyMessage,
         emptyCtaLabel, applyUrl, applyNote,
         seoTitle, seoDescription

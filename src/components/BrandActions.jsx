@@ -74,7 +74,7 @@ function resolveActions(world, fallbacks = []) {
  * Renders nothing when a brand has no ctas, so Outpace, Grove, or a brand
  * created tomorrow shows no empty row until an editor fills the CMS.
  */
-export default function BrandActions({ world, fallbacks }) {
+export default function BrandActions({ world, fallbacks, color }) {
   const ctas = resolveActions(world, fallbacks);
   if (!ctas.length) return null;
 
@@ -86,7 +86,8 @@ export default function BrandActions({ world, fallbacks }) {
           href={c.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-3 rounded-md border border-on-surface px-8 py-4 text-label-caps-sm uppercase tracking-widest text-on-surface transition-colors hover:bg-on-surface hover:text-surface"
+          style={{ backgroundColor: color }}
+          className="inline-flex min-h-[48px] items-center justify-center gap-3 px-7 font-body text-body-md text-white decoration-1 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-on-surface focus-visible:outline-offset-2"
         >
           {c.kind === "instagram" ? <InstagramIcon /> : null}
           {ctaLabel(c)}

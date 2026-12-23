@@ -2,7 +2,7 @@ import Link from "next/link";
 import { openGraphFor } from "@/lib/site";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import ScrollReveal from "@/components/ScrollReveal";
+import PageTitle from "@/components/PageTitle";
 import ContactDirectory from "@/components/contact/ContactDirectory";
 import { getContactWorlds } from "@/sanity/lib/queries";
 import {
@@ -34,25 +34,16 @@ export default async function ContactPage() {
     <>
       <Header />
 
-      <section className="bg-surface pt-28 pb-10 max-w-[1520px] mx-auto px-6 lg:px-10">
-        <ScrollReveal>
-          <h1 className="text-display-md-mobile md:text-display-md font-display uppercase leading-[0.95] text-on-surface">
-            CONTACT
-          </h1>
-        </ScrollReveal>
-      </section>
-
-      <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pb-16">
+      <section className="mx-auto w-full max-w-[1920px] px-6 lg:px-10 bg-surface pb-12 pt-28 lg:pb-16 lg:pt-32">
+        <PageTitle className="mb-6">Contact</PageTitle>
         {locations.length === 0 ? (
-          <div className="flex min-h-[220px] flex-col items-center justify-center border border-dashed border-outline-variant bg-surface-container-low px-6 py-12 text-center">
-            <p className="text-body-md text-on-surface-variant">
-              No brand locations are published yet.
-            </p>
+          <div className="border-t border-outline-variant py-10">
+            <p className="text-body-lg text-on-surface">No brand locations are published yet.</p>
             <Link
               href="/brands"
-              className="mt-4 inline-flex min-h-[44px] items-center gap-2 text-label-caps-sm uppercase tracking-widest text-on-surface underline underline-offset-4 transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
+              className="mt-6 inline-flex min-h-[48px] items-center border border-on-surface px-7 text-body-md text-on-surface transition-colors hover:bg-on-surface hover:text-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
             >
-              Explore our brands <span aria-hidden="true">→</span>
+              Explore our brands
             </Link>
           </div>
         ) : (

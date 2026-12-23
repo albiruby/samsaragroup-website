@@ -16,8 +16,8 @@ export const nav = {
 export const mobileNav = [nav.home, nav.brands, nav.events, nav.career, nav.about, nav.contact];
 
 /**
- * Footer navigation. The brand names live in the marquee, so the footer keeps a
- * single compact row of page links instead of a second brand directory.
+ * Footer navigation. The brands have their own list in the footer, so this is only
+ * the page links.
  */
 export const footerNav = {
   explore: [

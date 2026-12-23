@@ -108,7 +108,7 @@ Field yang **dibaca** (paling relevan):
 - `instagramUrl` — tombol Instagram
 - `whatsapp` — nomor yang ditampilkan di blok FIND US halaman brand
 - `address`, `heroEyebrow`, `heroTitle`
-- `speciality`, `order`, `status`, `featured`, `noIndex`
+- `speciality`, `brandColor` (opsional, `#RRGGBB`; bawaan di `src/lib/brand-colors.js`), `order`, `status`, `featured`, `noIndex`
 - `seoTitle`, `seoDescription`, `socialImage`, `localBusinessType`
 - `hours` — **opsional, default kosong**. Baris `{label, value}` per kategori (mis. `Weekdays` / `Weekend`), bukan per hari. Tidak ada jam cadangan di kode: jadwal lengkap ada di **OPEN IN MAPS**. Kalau diisi, dirender `BrandHours` di blok FIND US kelima halaman brand dan di section peta `[slug]`. Kosong = blok jam tidak muncul sama sekali.
 
@@ -122,7 +122,7 @@ sekaligus membuang `categories` dan `menuPanels[].layout`.
 `title`, `department`, `brand`, `location`, `employmentType`, `summary`, `description`, `requirements[]`, `applyUrl`, `isUrgent`, `status` (=`active` yang tampil), `order`, `postedAt` (kosong = tanggal hari ini). `brand` adalah reference ke dokumen `world`; kosong = lowongan grup. `slug` sudah dihapus 27/11 karena tidak dipakai URL/JSON-LD.
 
 ### `careerPage`
-`eyebrow`, `title`, `intro`, `showBrandStrip`, `positionsHeading`, `emptyEyebrow` (Teks Kecil), `emptyHeadline` (Judul), `emptyMessage` (Paragraf), `emptyCtaLabel` (Tombol), `applyNote` (Catatan), `applyUrl` (form default), `seoTitle`, `seoDescription`. `theme` dan `emptyCtaUrl` sudah dihapus 27/11; tombol Teks Bawah memakai `applyUrl`.
+`eyebrow`, `title`, `intro`, `positionsHeading`, `emptyEyebrow` (Teks Kecil), `emptyHeadline` (Judul), `emptyMessage` (Paragraf), `emptyCtaLabel` (Tombol), `applyNote` (Catatan), `applyUrl` (form default), `seoTitle`, `seoDescription`. `theme` dan `emptyCtaUrl` sudah dihapus 27/11; tombol Teks Bawah memakai `applyUrl`.
 
 ### `event`
 `title`, `category`, `date`, `time`, `location`, `capacity`, `entry`, `description`, `image`, `link`, `status`.
@@ -154,7 +154,7 @@ sekaligus membuang `categories` dan `menuPanels[].layout`.
 - Daftar: `getBrandCards()` (hanya brand publik).
 
 ### Career `/career`
-- `careerPage` + `career` (status `active`) + strip logo brand bergulir (panel rounded, `BrandMarquee` yang sama dengan footer) dari `brandNav`. Marquee mengulang daftar sesuai lebar panel, jadi tetap rapat saat brand sedikit maupun banyak.
+- `careerPage` + `career` (status `active`). Foto di atas ada di kode (`DSC08998.webp`).
 
 ### Events `/events`
 - `getEvents()` — semua dokumen event, urut `date` desc.

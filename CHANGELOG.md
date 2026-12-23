@@ -15,6 +15,35 @@ Format: keep the newest release on top. Dates are ISO (`YYYY-MM-DD`).
 - Local brand assets are cached by browsers for one day.
 - The custom cursor and marquees stop animating when idle or off screen.
 - `HomePage.js` is a server component; its hero animation is now CSS only.
+- Headings use Besley and body text uses Red Hat Text.
+- The BRANDS dropdown stops at 6 brands, then shows "See all N brands"; search still
+  covers every brand and scrolls inside the same height.
+- The BRANDS dropdown lists brands with their category, one click away, next to
+  a photo and speciality of the highlighted brand.
+- The footer is dark, with the tagline and up to 6 brands, then "See all N brands".
+- Brands, About, Events, Career and Contact are redesigned: wider content, larger
+  text, and no brand card left alone on a row. Events shows the brands when no event
+  is planned, and Career opens with a photo.
+- Each brand has its own muted colour, shown on its page and wherever it is pointed
+  at; everything else stays neutral. The optional Studio field `brandColor` overrides it.
+- Phones and tablets have their own home layout: headline and one button on the first
+  screen, brands as photo cards that swipe sideways.
+- The home page links to the full list as soon as there are more brands than it shows.
+- Each page has one calm motion of its own, played once: Home headline lines slide up and
+  its photo uncovers, Brands logos appear one by one, Events rows rise, the Career photo
+  settles into its frame, About hairlines draw across. Contact and brand pages stay still.
+  All of it is static with reduced motion.
+- Changing page starts at the top at once instead of scrolling up through the new page.
+- Besley is for headings only; brand names in the footer, dropdown, and mobile menu use
+  Red Hat Text.
+- The home About section has a Besley heading in sentence case and an outlined
+  button; its small label above the heading is gone.
+- The home background moves through the brand photos every 3 seconds, with a pause
+  button; it stays still for visitors who prefer reduced motion.
+- With a mouse, the home brands are on the first screen of the home page; pointing at one shows
+  its colour and photo.
+- The brand logo rows are gone from the footer and Career.
+- The header is solid, so page text no longer shows through it.
 - Menu images open their zoom view from the keyboard; focus stays inside it and
   returns to the image on close.
 - Past events disappear from `/events` the day after their date (Jakarta time).

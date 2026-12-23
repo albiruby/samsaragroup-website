@@ -6,7 +6,7 @@ import { sizedUrl } from "@/sanity/lib/image";
 
 const HOME_SEO_TITLE = "Samsara Group — Many Identities, One Standard";
 const HOME_SEO_DESCRIPTION =
-  "Samsara Group operates five distinct dining, stay, and wellness destinations across Indonesia — Samsara, Svarga, Acasa, Outpace, and Grove.";
+  "Samsara Group operates distinct dining, stay, and wellness destinations across Indonesia.";
 
 export async function generateMetadata() {
   const doc = await getHomePage();
@@ -36,7 +36,6 @@ const HOME_DEFAULTS = {
   heroImageAlt: "Shelves displaying a collection of vinyl records at Samsara",
   heroLine1: "EVERY SOUL",
   heroLine2: "FINDS ITS GROUND.",
-  aboutEyebrow: "ABOUT US",
   aboutHeadingLine1: "MANY IDENTITIES,",
   aboutHeadingLine2: "ONE STANDARD.",
   aboutBody:
@@ -107,7 +106,6 @@ export default async function Page() {
     heroImageAlt: isi(doc?.heroImageAlt, HOME_DEFAULTS.heroImageAlt),
     heroLine1: isi(doc?.heroLine1, HOME_DEFAULTS.heroLine1),
     heroLine2: isi(doc?.heroLine2, HOME_DEFAULTS.heroLine2),
-    aboutEyebrow: isi(doc?.aboutEyebrow, HOME_DEFAULTS.aboutEyebrow),
     aboutHeadingLine1: isi(doc?.aboutHeadingLine1, HOME_DEFAULTS.aboutHeadingLine1),
     aboutHeadingLine2: isi(doc?.aboutHeadingLine2, HOME_DEFAULTS.aboutHeadingLine2),
     aboutBody: isi(doc?.aboutBody, HOME_DEFAULTS.aboutBody),

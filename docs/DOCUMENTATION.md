@@ -347,7 +347,10 @@ Di `src/components/` (±30 file).
 |---|---|
 | `Header.js` | header + nav desktop + dropdown BRANDS (buka saat hover) + tombol hamburger (`aria-label="Open menu"`) |
 | `MobileMenu.js` | overlay menu layar kecil |
-| `Footer.js` | baris kompak — tagline + nav About/Brands/Events/Career/Contact, marquee logo, lalu legal + Instagram + back-to-top |
+| `BrandsPanel.jsx` | isi dropdown BRANDS: maksimal 6 brand (`MAX_BRANDS`) lalu "See all N brands", kategori + nama brand, pencarian ke semua brand, foto + speciality brand yang disorot |
+| `HomeHero.jsx` | layar pertama Home. Desktop dengan mouse: judul + logo brand kurasi, transparan; warna dan foto muncul saat disorot. Foto latar berganti tiap 3 detik (`ROTATE_MS`), berhenti saat brand disorot, dijeda, atau pengunjung memilih reduced motion. HP/tablet: judul + tombol ke kartu brand |
+| `BrandStrip.jsx` | kartu foto brand yang digeser ke samping, hanya di HP/tablet (varian `pointer-desktop` di `globals.css`) |
+| `Footer.js` | latar gelap — tagline + daftar brand (maks. 6), lalu nav halaman + Instagram, copyright, back-to-top |
 | `ScrollProgressBar.js` | indikator progres scroll |
 | `CustomCursor.js` | kursor kustom |
 
@@ -359,11 +362,14 @@ Footer memakai pola **sticky footer** (`globals.css`): `body` setinggi minimal `
 |---|---|
 | `HomePage.js` | hero/about dari `homePage`; grid maksimal 6 brand kurasi + tile See All Brands |
 | `BrandPageView.jsx` | renderer bersama kelima halaman brand: hero, carousel, fitur, kolom copy+spesifikasi, menu, peta/alamat/jam |
-| `CareerList.jsx` | daftar lowongan + filter departemen + chip **Posted At** |
+| `PageTitle.jsx` | `<h1>` halaman Brands, About, Events, Career, Contact |
+| `BrandGrid.jsx` | kartu `/brands`; baris berisi 2 atau 3 brand, tidak pernah tersisa satu |
+| `EventList.jsx` | baris event `/events`, tanggal di kiri |
+| `CareerList.jsx` | daftar lowongan + filter departemen + tanggal **Posted at** |
 | `HeroCarousel.js` | carousel hero halaman brand (dot `aria-label="Go to image N"`) |
 | `MenuGallery.js` | menu brand dari `menuPanels` + `menuStyle`: `auto` (1 tunggal, 2+ flipbook), atau paksa `flipbook`, `grid`, `pager` |
 | `MenuFlipbook.jsx` | flipbook 3D (`page-flip`/StPageFlip, MIT): spread desktop maks 760px (portrait) / 1024px (landscape), single 380px, drag/swipe/tap/fling di mobile, keyboard, fullscreen, dan fallback **View all pages** |
-| `ScrollMarquee.js`, `BrandMarquee.js`, `NumberCounter.js` | marquee, deretan logo brand (footer & Career), & angka berjalan |
+| `ScrollMarquee.js`, `NumberCounter.js` | marquee foto homepage & angka berjalan |
 | `ZoomableImage.js`, `ImageParallax.js` | zoom klik & parallax |
 
 **Data & tema**
@@ -384,7 +390,9 @@ Footer memakai pola **sticky footer** (`globals.css`): `body` setinggi minimal `
 
 | Komponen | Fungsi |
 |---|---|
-| `ScrollReveal.js` | reveal saat masuk viewport (IntersectionObserver) |
+| `ScrollReveal.js` | animasi sekali saat pertama di-scroll; efek per halaman: `uncover` (foto Home), `draw` (garis About), `rise` (Events) |
+| `HeadlineLines.jsx` | judul Home naik per baris sekali saat dibuka |
+| `globals.css` `.logo-in`, `.photo-settle` | logo di Brands muncul bergantian; foto Career masuk ke bingkai. Contact dan halaman brand tanpa animasi masuk |
 | `TextClipReveal.js` | reveal teks; saat ini hanya `<div>` passthrough tanpa logika |
 
 ---
@@ -400,7 +408,7 @@ Dokumen terbesar, terbagi **10 grup** di Studio. Urutan grup sama dengan urutan 
 | Grup | Field |
 |---|---|
 | **1 - Identity** | `name`, `slug` |
-| **2 - Listing & Navigation** | `tagline`, `speciality`, `image`, `logo` |
+| **2 - Listing & Navigation** | `tagline`, `speciality`, `brandColor`, `image`, `logo` |
 | **3 - Hero** | `heroEyebrow`, `heroTitle`, `gallery[]` |
 | **4 - Intro & Specifications** | `description`, `specsHeading`, `specifications[]` |
 | **5 - Feature Cards** | `featuresHeading`, `features[]` |
@@ -446,7 +454,7 @@ Grup **1 - Role** (`title`, `department`, `brand`, `location`, `employmentType`)
 
 ### 7.4 `careerPage` — teks halaman `/career`
 
-Grup: **Hero** (`eyebrow`, `title`, `intro`), **Listings** (`showBrandStrip`, `positionsHeading`), **Teks Bawah** (`emptyEyebrow`, `emptyHeadline`, `emptyMessage`, `emptyCtaLabel`, `applyNote`), **Apply** (`applyUrl` = Google Form default), **SEO** (`seoTitle`, `seoDescription`). `theme` dan `emptyCtaUrl` dihapus 27/11; tombol Teks Bawah memakai `applyUrl`.
+Grup: **Hero** (`eyebrow`, `title`, `intro`), **Listings** (`positionsHeading`), **Teks Bawah** (`emptyEyebrow`, `emptyHeadline`, `emptyMessage`, `emptyCtaLabel`, `applyNote`), **Apply** (`applyUrl` = Google Form default), **SEO** (`seoTitle`, `seoDescription`). `theme` dan `emptyCtaUrl` dihapus 27/11; tombol Teks Bawah memakai `applyUrl`.
 
 ### 7.5 `contactInfo` — legacy (tidak dipakai website)
 
@@ -502,7 +510,7 @@ Kelima halaman brand membaca `world.heroEyebrow` dengan fallback **`"BRANDS"`**.
 
 ### 8.4 Posted At
 
-`CareerList.jsx` memformat `postedAt`; kalau kosong, `career/page.js` memakai tanggal hari ini. Chip **Posted At** berada di **pojok kanan atas** kartu lowongan, di atas tombol APPLY.
+`CareerList.jsx` memformat `postedAt`; kalau kosong, `career/page.js` memakai tanggal hari ini. Tanggal **Posted at** berada di bawah nama lowongan.
 
 ### 8.5 Jam buka (`BrandHours`)
 
@@ -965,7 +973,7 @@ Semuanya sudah diperbaiki dan diverifikasi pada situs live.
 
 ## 19. Menambah brand baru — perubahan paling berdampak
 
-Menambah brand cukup lewat CMS. Yang **otomatis** menyesuaikan: halaman `/<slug>` (template dinamis), kartu di `/brands`, link Brands di footer, logo di marquee footer dan strip Career, baris sementara di dropdown header, dan `sitemap.xml`. Marquee mengulang daftar sesuai lebar panel, jadi jumlah brand berapa pun tetap tanpa celah.
+Menambah brand cukup lewat CMS. Yang **otomatis** menyesuaikan: halaman `/<slug>` (template dinamis), kartu di `/brands`, link Brands di footer, daftar brand di footer dan strip logo Career, baris sementara di dropdown header, dan `sitemap.xml`.
 
 **Wajib:**
 
@@ -990,7 +998,7 @@ Menambah brand cukup lewat CMS. Yang **otomatis** menyesuaikan: halaman `/<slug>
 
 **Sudah dibuktikan 18/10/2026** dengan brand sementara `template-test` yang dibuat hanya dari CMS: halaman langsung tampil lengkap (8 dari 8 jenis field), muncul di `/brands` dan sitemap dalam ~74 detik, dan mengembalikan **404** saat statusnya `draft`.
 
-> **Logo (16/11).** `world.logo` adalah sumber tunggal untuk halaman brand, marquee footer, strip Career, dan kartu `/brands` (kartu membaliknya menjadi putih lewat `brightness-0 invert`). `LEGACY_LOGO` hanya dipakai bila `world.logo` kosong. Sebelumnya urutannya terbalik, sehingga logo yang diunggah editor tidak pernah muncul di footer dan kartu.
+> **Logo (16/11).** `world.logo` adalah sumber tunggal untuk halaman brand, strip Career, dan kartu `/brands` (kartu membaliknya menjadi putih lewat `brightness-0 invert`). `LEGACY_LOGO` hanya dipakai bila `world.logo` kosong. Sebelumnya urutannya terbalik, sehingga logo yang diunggah editor tidak pernah muncul di footer dan kartu.
 
 > **Soal tombol:** jenis yang bisa dipilih dari Studio hanya `reservation`, `roomrate`, `instagram`. Tombol tambahan seperti `padel` dan `receptionist` di Acasa masih ditulis sebagai *fallback* di `src/lib/brand-pages.js`, jadi tidak muncul di field `ctas` CMS dan belum bisa diedit dari Studio. Memindahkannya ke CMS hanya perlu menambah kind baru di schema.
 

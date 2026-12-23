@@ -2,8 +2,8 @@ import { openGraphFor, siteUrl, SITE_URL } from "@/lib/site";
 import { headers } from "next/headers";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import PageTitle from "@/components/PageTitle";
 import ScrollReveal from "@/components/ScrollReveal";
-import TextClipReveal from "@/components/TextClipReveal";
 import ImageParallax from "@/components/ImageParallax";
 import { jsonLdHtml } from "@/lib/jsonld";
 import { getAboutPage } from "@/sanity/lib/queries";
@@ -77,7 +77,7 @@ export async function generateMetadata() {
   const title = isi(doc?.seoTitle, "About — Samsara Group");
   const description = isi(
     doc?.seoDescription,
-    "Behind Samsara, Svarga, Acasa, Outpace, and Grove: a hospitality group building distinctly Indonesian destinations on heritage, craft, and place."
+    "Samsara Group is a hospitality group building distinctly Indonesian destinations on heritage, craft, and place."
   );
   return {
     title,
@@ -131,72 +131,53 @@ export default async function AboutPage() {
       />
       <Header />
 
-      {/* ── About Hero ── */}
-      <section className="bg-surface max-w-[1520px] mx-auto px-6 lg:px-10 pt-28 pb-16 lg:pt-36 lg:pb-24">
-        <ScrollReveal>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            <ImageParallax className="img-hover h-[400px] lg:h-[520px]">
-              <img src={heroImageUrl} alt={heroImageAlt} className="h-full w-full object-cover" />
-            </ImageParallax>
-            <div>
-              <span className="mb-4 block text-label-caps-sm uppercase tracking-[0.2em] text-on-surface-variant">{eyebrow}</span>
-              <TextClipReveal>
-                <h1 className="font-display text-headline-md lg:text-headline-lg uppercase leading-[0.95] tracking-tight mb-6 text-on-surface">
-                  {titleLine1}<br />{titleLine2}
-                </h1>
-              </TextClipReveal>
-              {intro.map((paragraph, i) => (
-                <p key={i} className="font-body text-body-lg text-on-surface-variant leading-relaxed mb-6 last:mb-0">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
+      {/* ── Title, introduction, photo ── */}
+      <section className="mx-auto grid w-full max-w-[1920px] items-center gap-x-16 gap-y-8 bg-surface px-6 pb-12 pt-28 lg:grid-cols-2 lg:px-10 lg:pb-16 lg:pt-32">
+        <div>
+          <p className="mb-3 font-body text-body-md text-on-surface-variant">{eyebrow}</p>
+          <PageTitle>
+            {titleLine1}
+            {titleLine2 ? <br /> : null}
+            {titleLine2}
+          </PageTitle>
+          <div className="mt-6 max-w-[60ch] space-y-4 font-body text-body-lg leading-relaxed text-on-surface">
+            {intro.map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
           </div>
-        </ScrollReveal>
+        </div>
+        <ImageParallax className="aspect-[3/2]">
+          <img src={heroImageUrl} alt={heroImageAlt} fetchPriority="high" className="h-full w-full object-cover" />
+        </ImageParallax>
       </section>
 
       {/* ── Vision ── */}
-      <section className="bg-surface-container-low w-full">
-        <div className="max-w-[1520px] mx-auto px-6 lg:px-10 py-20 lg:py-32">
-          <ScrollReveal>
-            <span className="mb-4 block text-label-caps-sm uppercase tracking-[0.2em] text-on-surface-variant">{visionEyebrow}</span>
-            <TextClipReveal>
-              <h2 className="font-display text-headline-md uppercase leading-[0.95] tracking-tight mb-8 text-on-surface max-w-3xl">
-                {visionHeading}
-              </h2>
-            </TextClipReveal>
-            <p className="font-body text-body-lg text-on-surface-variant leading-relaxed max-w-2xl">
-              {visionBody}
-            </p>
-          </ScrollReveal>
+      <section className="w-full bg-surface-container">
+        <div className="mx-auto w-full max-w-[1920px] px-6 lg:px-10 grid gap-x-16 gap-y-4 py-12 lg:grid-cols-2 lg:py-20">
+          <div>
+            <p className="mb-3 font-body text-body-md text-on-surface-variant">{visionEyebrow}</p>
+            <h2 className="text-balance font-display text-[clamp(24px,7vw,32px)] uppercase leading-[1.1] tracking-[-0.01em] text-on-surface lg:text-[36px]">{visionHeading}</h2>
+          </div>
+          <p className="max-w-[60ch] self-end font-body text-body-lg leading-relaxed text-on-surface">
+            {visionBody}
+          </p>
         </div>
       </section>
 
       {/* ── Philosophy ── */}
-      <section className="bg-surface w-full">
-        <div className="max-w-[1520px] mx-auto px-6 lg:px-10 py-20 lg:py-32">
-          <ScrollReveal>
-            <span className="mb-4 block text-label-caps-sm uppercase tracking-[0.2em] text-on-surface-variant">{philosophyEyebrow}</span>
-            <TextClipReveal>
-              <h2 className="font-display text-headline-md uppercase leading-[0.95] tracking-tight mb-12 text-on-surface">
-                {philosophyHeading}
-              </h2>
-            </TextClipReveal>
-          </ScrollReveal>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-outline-variant">
-            {philosophy.map((item) => (
-              <div
-                key={item.title}
-                className="group card-hover bg-surface-container-low p-5 lg:p-6 hover:bg-surface transition-colors"
-              >
-                <h3 className="mb-2 font-display text-headline-sm uppercase text-on-surface group-hover:text-terracotta transition-colors">
-                  {item.title}
-                </h3>
-                <p className="font-body text-body-sm text-on-surface-variant leading-relaxed">{item.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+      <section className="mx-auto w-full max-w-[1920px] bg-surface px-6 py-14 lg:px-10 lg:py-20">
+        <p className="mb-3 font-body text-body-md text-on-surface-variant">{philosophyEyebrow}</p>
+        <h2 className="text-balance font-display text-[clamp(24px,7vw,32px)] uppercase leading-[1.1] tracking-[-0.01em] text-on-surface lg:text-[36px]">{philosophyHeading}</h2>
+        <ul className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+          {philosophy.map((item, i) => (
+            <ScrollReveal as="li" key={item.title} effect="draw" className="draw-line pt-4" delay={(i % 3) * 120}>
+              <h3 className="font-display text-title-lg uppercase leading-tight text-on-surface">
+                {item.title}
+              </h3>
+              <p className="mt-3 font-body text-body-md leading-relaxed text-on-surface-variant">{item.body}</p>
+            </ScrollReveal>
+          ))}
+        </ul>
       </section>
 
       <Footer />

@@ -1,6 +1,7 @@
 import { getWorlds, getBrandNavConfig } from "./queries";
 import { sizedUrl } from "./image";
 import { BRAND_COPY, brandCopy } from "@/lib/brands-copy";
+import { brandColor } from "@/lib/brand-colors";
 import { isSafeSlug } from "@/lib/site";
 
 const DEFAULT_SEE_ALL = "See All Brands →";
@@ -14,6 +15,8 @@ type NavWorld = {
   slug?: { current?: string } | string;
   tagline?: string;
   speciality?: string;
+  brandColor?: string;
+  heroPhoto?: unknown;
   logo?: unknown;
   image?: unknown;
   order?: number;
@@ -59,10 +62,13 @@ function isPublic(world: NavWorld): boolean {
 type NavBrand = {
   slug: string;
   label: string;
+  tagline: string;
   speciality: string;
   href: string;
   logo: string | null;
-  image: unknown;
+  /** Photo shown in the header dropdown, already sized for it. */
+  preview: string | null;
+  color: string;
 };
 
 type BrandNav = {
@@ -77,10 +83,12 @@ function toBrand(world: NavWorld): NavBrand {
   return {
     slug,
     label: world.name ?? slug,
+    tagline: world.tagline?.trim() || brandCopy(slug)?.title || "",
     speciality: world.speciality ?? "",
     href: isSafeSlug(slug) ? `/${slug}` : "/brands",
     logo: world.logo ? sizedUrl(world.logo as never, 480) : LEGACY_LOGO[slug] ?? null,
-    image: world.image ?? null,
+    preview: world.image ? sizedUrl(world.image as never, 640) : null,
+    color: brandColor(slug, world.brandColor),
   };
 }
 
@@ -88,10 +96,12 @@ function fallbackNav(): BrandNav {
   const all = Array.from(new Set(CATEGORY_SEED.flatMap((c) => c.legacy))).map((slug) => ({
     slug,
     label: brandCopy(slug)?.name || slug,
+    tagline: brandCopy(slug)?.title || "",
     speciality: brandCopy(slug)?.disciplines || "",
     href: `/${slug}`,
     logo: LEGACY_LOGO[slug] ?? null,
-    image: null,
+    preview: null,
+    color: brandColor(slug, null),
   }));
   const categories = CATEGORY_SEED.map(({ name, legacy }) => ({
     name,
@@ -150,6 +160,8 @@ const SEED_CARDS = [
   name: (brandCopy(c.slug)?.name || c.slug).toUpperCase(),
   tagline: brandCopy(c.slug)?.title || "",
   disciplines: brandCopy(c.slug)?.disciplines || "",
+  color: brandColor(c.slug, null),
+  heroPhoto: null as unknown,
   // The CMS marks no brand as noIndex; the seed has to match, otherwise a CMS
   // outage would drop the same brands from sitemap.xml while their pages still
   // answer 200.
@@ -179,6 +191,8 @@ function toCard(world: NavWorld): BrandCard {
     fallback: seed?.fallback ?? null,
     logo: world.logo ? sizedUrl(world.logo as never, 480) : legacyLogo ?? null,
     image: world.image ?? null,
+    color: brandColor(slug, world.brandColor),
+    heroPhoto: world.heroPhoto ?? null,
     // Dibawa ke sitemap supaya brand yang diminta "Hide from Search Engines"
     // tidak diiklankan di sitemap.xml sekaligus diminta tidak diindeks di <head>.
     noIndex: world.noIndex === true,

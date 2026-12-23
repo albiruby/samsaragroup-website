@@ -106,7 +106,7 @@ export default function ContactDirectory({ locations = [] }) {
         {status}
       </p>
 
-      <div role="search" className="border-b border-outline-variant pb-4">
+      <div role="search" className="border-b border-outline-variant pb-6">
         <div className="relative w-full sm:max-w-md">
           <label htmlFor="contact-search" className="sr-only">
             Search locations
@@ -123,14 +123,14 @@ export default function ContactDirectory({ locations = [] }) {
             spellCheck="false"
             enterKeyHint="search"
             aria-controls="contact-results"
-            className="search-input h-11 w-full border border-outline-variant bg-surface pl-10 pr-10 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
+            className="search-input h-12 w-full border border-outline bg-surface pl-10 pr-10 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
           />
           {query ? (
             <button
               type="button"
               onClick={clearSearch}
               aria-label="Clear search"
-              className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-on-surface-variant transition-colors hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
+              className="absolute right-0 top-0 flex h-12 w-11 items-center justify-center text-on-surface-variant transition-colors hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
             >
               <svg
                 aria-hidden="true"
@@ -147,7 +147,7 @@ export default function ContactDirectory({ locations = [] }) {
         </div>
 
         {normalizedQuery ? (
-          <p className="mt-2 font-label text-label-caps-sm uppercase tracking-[0.14em] text-on-surface-variant">
+          <p className="mt-3 text-body-md text-on-surface-variant">
             {filtered.length} of {locations.length} {locationWord(locations.length)}
           </p>
         ) : null}
@@ -155,16 +155,14 @@ export default function ContactDirectory({ locations = [] }) {
 
       <div id="contact-results">
         {!hasResults ? (
-          <div className="mt-4 flex min-h-[220px] flex-col items-center justify-center border border-dashed border-outline-variant bg-surface-container-low px-6 py-12 text-center">
-            <p className="text-body-md text-on-surface-variant">
-              No locations match “{normalizedQuery}”.
-            </p>
+          <div className="py-8">
+            <p className="text-body-lg text-on-surface">No locations match “{normalizedQuery}”.</p>
             <button
               type="button"
               onClick={clearSearch}
-              className="mt-4 inline-flex min-h-[44px] items-center gap-2 text-label-caps-sm uppercase tracking-widest text-on-surface underline underline-offset-4 transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
+              className="mt-6 inline-flex min-h-[48px] items-center border border-on-surface px-7 text-body-md text-on-surface transition-colors hover:bg-on-surface hover:text-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
             >
-              Clear search <span aria-hidden="true">→</span>
+              Clear search
             </button>
           </div>
         ) : (
@@ -180,10 +178,10 @@ export default function ContactDirectory({ locations = [] }) {
 
             {showPager ? (
               <div
-                className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-outline-variant pt-4"
+                className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pt-6"
                 data-contact-pagination
               >
-                <p className="font-label text-label-caps-sm uppercase tracking-[0.14em] text-on-surface-variant">
+                <p className="text-body-md text-on-surface-variant">
                   {result.start + 1}–{result.end} of {filtered.length}{" "}
                   {locationWord(filtered.length)}
                 </p>
@@ -199,7 +197,7 @@ export default function ContactDirectory({ locations = [] }) {
                     <PagerArrow direction="previous" />
                   </button>
 
-                  <span className="min-w-[74px] text-center font-label text-[10px] uppercase tracking-[0.14em] text-on-surface-variant">
+                  <span className="min-w-[88px] text-center text-body-md text-on-surface-variant">
                     Page {result.page + 1} / {result.pageCount}
                   </span>
 
