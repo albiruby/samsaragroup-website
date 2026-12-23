@@ -57,7 +57,7 @@ export default function BrandGrid({ brands, motion }) {
                 style={{ "--brand": brand.color }}
                 className="flex-1 bg-surface-container px-5 py-4 text-on-surface transition-colors duration-300 group-hover:bg-(--brand) group-hover:text-white group-focus-visible:bg-(--brand) group-focus-visible:text-white motion-reduce:transition-none"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <div className="flex flex-col gap-y-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-6">
                   <h2 className="font-display text-headline-sm uppercase leading-tight">
                     {brand.name}
                   </h2>

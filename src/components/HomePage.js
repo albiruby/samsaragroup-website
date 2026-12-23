@@ -6,7 +6,6 @@ import HomeHero from "@/components/HomeHero";
 import BrandStrip from "@/components/BrandStrip";
 import ScrollReveal from "@/components/ScrollReveal";
 import ImageParallax from "@/components/ImageParallax";
-import NumberCounter from "@/components/NumberCounter";
 import ScrollMarquee from "@/components/ScrollMarquee";
 import { BRAND_COPY } from "@/lib/brands-copy";
 import { brandColor } from "@/lib/brand-colors";
@@ -90,7 +89,7 @@ export default function HomePage({ marqueeImages, home, brandCards, totalBrands 
                 </p>
                 <Link
                   href={home.aboutCtaHref}
-                  className="mt-8 inline-flex min-h-[48px] items-center border border-on-surface px-6 font-body text-body-sm font-semibold text-on-surface transition-colors hover:bg-on-surface hover:text-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
+                  className="mt-8 inline-flex min-h-[48px] items-center border border-on-surface px-6 font-body text-body-md text-on-surface transition-colors hover:bg-on-surface hover:text-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
                 >
                   {sentenceCase(home.aboutCtaLabel)}
                 </Link>
@@ -119,7 +118,7 @@ export default function HomePage({ marqueeImages, home, brandCards, totalBrands 
               {home.brandsBody}
             </p>
             <p className="font-label text-body-sm uppercase tracking-[0.1em] text-on-surface-variant mb-6">
-              <NumberCounter target={total} duration={1000} /> {home.brandsCounterLabel}
+              {total} {home.brandsCounterLabel}
             </p>
             <BrandStrip brands={worlds} total={total} />
             {worlds.length ? (

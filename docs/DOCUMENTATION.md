@@ -369,7 +369,7 @@ Footer memakai pola **sticky footer** (`globals.css`): `body` setinggi minimal `
 | `HeroCarousel.js` | carousel hero halaman brand (dot `aria-label="Go to image N"`) |
 | `MenuGallery.js` | menu brand dari `menuPanels` + `menuStyle`: `auto` (1 tunggal, 2+ flipbook), atau paksa `flipbook`, `grid`, `pager` |
 | `MenuFlipbook.jsx` | flipbook 3D (`page-flip`/StPageFlip, MIT): spread desktop maks 760px (portrait) / 1024px (landscape), single 380px, drag/swipe/tap/fling di mobile, keyboard, fullscreen, dan fallback **View all pages** |
-| `ScrollMarquee.js`, `NumberCounter.js` | marquee foto homepage & angka berjalan |
+| `ScrollMarquee.js` | marquee foto homepage |
 | `ZoomableImage.js`, `ImageParallax.js` | zoom klik & parallax |
 
 **Data & tema**

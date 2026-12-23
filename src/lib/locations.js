@@ -1,5 +1,5 @@
 import { BRAND_PAGES } from "./brand-pages.js";
-import { isSafeSlug } from "./site.js";
+import { isSafeSlug, safeUrl } from "./site.js";
 
 function slugOf(world) {
   const value = world?.slug;
@@ -76,6 +76,9 @@ export function locationForWorld(world, config) {
     address,
     whatsappDisplay: display,
     whatsappNumber: normalizePhone(display),
+    instagramUrl:
+      safeUrl(world?.instagramUrl) ||
+      safeUrl(config?.actions?.find((cta) => cta.kind === "instagram")?.url),
     // Opening hours are optional and empty by default: OPEN IN MAPS already
     // carries the full, current schedule. Only rows an editor typed render.
     hours,

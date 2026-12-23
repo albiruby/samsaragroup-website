@@ -15,6 +15,10 @@ Format: keep the newest release on top. Dates are ISO (`YYYY-MM-DD`).
 - Local brand assets are cached by browsers for one day.
 - The custom cursor and marquees stop animating when idle or off screen.
 - `HomePage.js` is a server component; its hero animation is now CSS only.
+- Home shows the brand count as plain text; the HTML used to say "0" until a script ran.
+- "Find us" links on brand pages share one style and no longer touch each other.
+- On phones every brand card stacks its tagline under the name.
+- Contact rows show WhatsApp, Instagram and Maps as plain logos, without a box.
 - Headings use Besley and body text uses Red Hat Text.
 - The BRANDS dropdown stops at 6 brands, then shows "See all N brands"; search still
   covers every brand and scrolls inside the same height.

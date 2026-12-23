@@ -66,6 +66,14 @@ test("one world maps to one location from the top-level fields", () => {
   assert.equal(location.hours.length, 1);
 });
 
+test("a location carries a safe Instagram link, or none", () => {
+  const world = { name: "Kala", slug: "kala", address: "Jl. Uji 1" };
+  const url = "https://www.instagram.com/kala";
+  assert.equal(locationForWorld({ ...world, instagramUrl: url }).instagramUrl, url);
+  assert.equal(locationForWorld({ ...world, instagramUrl: "javascript:alert(1)" }).instagramUrl, null);
+  assert.equal(locationForWorld(world).instagramUrl, null);
+});
+
 test("two same-name worlds stay separate locations", () => {
   const bogor = locationForWorld({
     _id: "world-samsara",

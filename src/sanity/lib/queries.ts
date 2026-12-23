@@ -342,7 +342,7 @@ export async function getContactWorlds() {
       `*[_type == "world" && status == "active" && featured != false] | order(order asc, name asc) {
         _id, name, "slug": slug.current, order,
         city, locationLabel,
-        address, whatsapp, mapLat, mapLng, mapZoom,
+        address, whatsapp, instagramUrl, mapLat, mapLng, mapZoom,
         "hours": hours[]{ _key, label, value }
       }`,
       {},

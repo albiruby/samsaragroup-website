@@ -132,6 +132,9 @@ function localBusinessSchema({ world, config, name, location }) {
   };
 }
 
+const findUsLink =
+  "inline-flex min-h-[44px] items-center text-body-md text-on-surface underline decoration-outline-variant underline-offset-4 transition-colors hover:text-terracotta hover:decoration-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2";
+
 /**
  * The layout shared by every brand page: hero, carousel, an optional feature row,
  * a two-column block (copy + specs next to the portrait photo), menu, then
@@ -333,42 +336,19 @@ export default function BrandPageView({ world, config = {} }) {
                   {location.address ? (
                     <p className="text-body-sm text-on-surface-variant">{location.address}</p>
                   ) : null}
-                  {whatsappHref && location.whatsappDisplay ? (
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2 inline-flex min-h-[44px] items-center gap-2 text-body-sm text-primary underline underline-offset-4 transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
-                    >
-                      WhatsApp: {location.whatsappDisplay}
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 12 12"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        aria-hidden="true"
-                      >
-                        <path d="M1 6h10M7 2l4 4-4 4" />
-                      </svg>
-                    </a>
-                  ) : location.whatsappDisplay ? (
-                    <p className="text-body-sm text-on-surface-variant">
-                      WhatsApp: {location.whatsappDisplay}
-                    </p>
-                  ) : null}
                   <BrandHours hours={location.hours} className="mt-3" />
-                  {mapsUrl ? (
-                    <a
-                      href={mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-3 inline-flex min-h-[44px] items-center text-label-caps-sm uppercase tracking-widest text-on-surface underline underline-offset-4 transition-colors hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
-                    >
-                      Open in Maps ↗
-                    </a>
-                  ) : null}
+                  <div className="mt-2 flex flex-wrap gap-x-6">
+                    {whatsappHref && location.whatsappDisplay ? (
+                      <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={findUsLink}>
+                        WhatsApp {location.whatsappDisplay}
+                      </a>
+                    ) : null}
+                    {mapsUrl ? (
+                      <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={findUsLink}>
+                        Open in Maps
+                      </a>
+                    ) : null}
+                  </div>
                 </div>
               ) : null}
             </div>
