@@ -15,6 +15,11 @@ Format: keep the newest release on top. Dates are ISO (`YYYY-MM-DD`).
 - Local brand assets are cached by browsers for one day.
 - The custom cursor and marquees stop animating when idle or off screen.
 - `HomePage.js` is a server component; its hero animation is now CSS only.
+- Menu images open their zoom view from the keyboard; focus stays inside it and
+  returns to the image on close.
+- Past events disappear from `/events` the day after their date (Jakarta time).
+- JobPosting data uses `jobLocation` and Google's employment type values.
+- The CSP also covers paths that start with `api`.
 - Brand pages keep their layout with extreme content: long links and words wrap,
   wide logos keep their proportions, gallery dots wrap instead of being cut off.
 - Updated `@sanity/client` from 7.28.0 to 8.18.0 (major). `npm test` (37 tests)

@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { registerHooks } from "node:module";
+
+// Next's matcher test helper expects the global its own server sets up.
+globalThis.AsyncLocalStorage ??= AsyncLocalStorage;
 
 // proxy.js imports "next/server", which Next's bundler resolves but plain Node's
 // ESM loader does not (the package has no "exports" map). Point it at the file.
@@ -10,7 +14,10 @@ registerHooks({
   },
 });
 
-const { proxy } = await import("../src/proxy.js");
+const { proxy, config } = await import("../src/proxy.js");
+const { unstable_doesMiddlewareMatch: matches } = await import(
+  "next/experimental/testing/server.js"
+);
 
 function run(path = "/samsara") {
   const response = proxy(new Request(`https://example.test${path}`));
@@ -85,4 +92,14 @@ test("image and connect sources stay limited to the hosts the site uses", () => 
     ]);
     assert.deepEqual(directives["connect-src"], ["'self'", "https://*.sanity.io"]);
   });
+});
+
+test("every page gets the CSP, including slugs that start with api", () => {
+  const runs = (url) => matches({ config, nextConfig: {}, url });
+  for (const path of ["/", "/samsara", "/api", "/apitest", "/api/x"]) {
+    assert.equal(runs(path), true, path);
+  }
+  for (const path of ["/_next/static/a.js", "/_next/image", "/robots.txt", "/sitemap.xml"]) {
+    assert.equal(runs(path), false, path);
+  }
 });

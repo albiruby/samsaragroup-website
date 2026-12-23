@@ -542,7 +542,7 @@ Next.js versi ini memakai konvensi **`proxy.js`** untuk interceptor request. Fil
 - Membuat **nonce** per request (`crypto.randomUUID()` → base64).
 - Menyusun **CSP** (`default-src 'self'`, `script-src` dengan nonce + `strict-dynamic`, img-src mengizinkan `images.unsplash.com`, `cdn.sanity.io`, `*.tile.openstreetmap.org`, `lh3.googleusercontent.com`; `frame-ancestors 'none'`; dst.).
 - Menitipkan nonce lewat header request **`x-nonce`** agar `layout.js` bisa memasangnya di tag JSON-LD.
-- `matcher` mengecualikan `api`, `_next/static`, `_next/image`, `favicon.ico`, `sitemap.xml`, `robots.txt`, dan request prefetch.
+- `matcher` mengecualikan `_next/static`, `_next/image`, `favicon.ico`, `sitemap.xml`, `robots.txt`, dan request prefetch.
 
 > Konsekuensi: setiap `<script>` inline (termasuk JSON-LD) **wajib** memakai `nonce`.
 

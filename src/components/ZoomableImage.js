@@ -21,6 +21,9 @@ export default function ZoomableImage({ src, alt, className = "", sizes = "100vw
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const stageRef = useRef(null);
+  const triggerRef = useRef(null);
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
   const dragRef = useRef(null);
 
   const reset = useCallback(() => {
@@ -35,15 +38,42 @@ export default function ZoomableImage({ src, alt, className = "", sizes = "100vw
 
   useEffect(() => {
     if (!open) return;
+    const trigger = triggerRef.current;
+    closeRef.current?.focus({ preventScroll: true });
+
+    // Capture phase: the dialog sits above the menu pager and flipbook, so their
+    // arrow and Escape handlers must not react while it is open.
     const onKey = (e) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        close();
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.stopPropagation();
+      } else if (e.key === "Tab") {
+        const buttons = dialogRef.current?.querySelectorAll("button");
+        if (!buttons?.length) return;
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        const active = document.activeElement;
+        if (!dialogRef.current.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.shiftKey && active === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
       document.body.style.overflow = prev;
+      trigger?.focus({ preventScroll: true });
     };
   }, [open, close]);
 
@@ -96,19 +126,29 @@ export default function ZoomableImage({ src, alt, className = "", sizes = "100vw
   return (
     <>
       <img
+        ref={triggerRef}
         src={src}
         srcSet={inlineSrcSet(src)}
         sizes={sizes}
         alt={alt}
-        className={`${className} cursor-zoom-in`}
+        className={`${className} cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-terracotta`}
+        role="button"
+        tabIndex={0}
+        aria-haspopup="dialog"
         data-cursor="ZOOM"
         onClick={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          setOpen(true);
+        }}
         loading="lazy"
         decoding="async"
       />
       {open &&
         createPortal(
           <div
+            ref={dialogRef}
             className="fixed inset-0 z-[10000] flex flex-col bg-black/95"
             onClick={close}
             role="dialog"
@@ -143,6 +183,7 @@ export default function ZoomableImage({ src, alt, className = "", sizes = "100vw
                   Reset
                 </button>
                 <button
+                  ref={closeRef}
                   type="button"
                   aria-label="Close"
                   onClick={close}

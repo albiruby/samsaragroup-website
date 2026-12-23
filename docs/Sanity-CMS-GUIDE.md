@@ -782,7 +782,8 @@ paling akhir.
 
 Untuk `/events`. Field: `title`, `category`, `date`, `time`, `location`,
 `capacity`, `entry`, `description`, `image`, `link`, `status`
-(`active`/`draft`/`archived`; kosong = active).
+(`active`/`draft`/`archived`; kosong = active). Event hilang otomatis dari
+`/events` sehari setelah `date` (waktu Jakarta); dokumennya tetap ada di Studio.
 
 `category` bisa dipilih dari saran Music & Listening, Dining & Terroir,
 Leisure & Community, Workshop & Craft, atau diketik bebas.

@@ -1,4 +1,5 @@
 import { client } from "./client";
+import { todayInJakarta } from "@/lib/dates";
 
 const revalidate = { next: { revalidate: 60 } };
 
@@ -6,9 +7,10 @@ export async function getEvents() {
   try {
     // Event tidak punya kolom status di schema lama, jadi dokumen yang tersimpan
     // sebelum kolom itu ada tidak memiliki field ini — diperlakukan sebagai aktif.
+    // Event yang tanggalnya sudah lewat hilang sendiri; hari-H masih tampil.
     return await client.fetch(
-      `*[_type == "event" && !(status in ["draft", "archived"])] | order(date desc) { _id, title, category, date, time, location, capacity, entry, description, image, link }`,
-      {},
+      `*[_type == "event" && !(status in ["draft", "archived"]) && (!defined(date) || date >= $today)] | order(date desc) { _id, title, category, date, time, location, capacity, entry, description, image, link }`,
+      { today: todayInJakarta() },
       revalidate
     );
   } catch (e) {

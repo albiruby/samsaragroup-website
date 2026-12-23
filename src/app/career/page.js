@@ -1,4 +1,4 @@
-import { openGraphFor, siteUrl, SITE_URL } from "@/lib/site";
+import { openGraphFor, siteUrl } from "@/lib/site";
 import { headers } from "next/headers";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -9,6 +9,7 @@ import { getBrandNav } from "@/sanity/lib/brands";
 import BrandMarquee from "@/components/BrandMarquee";
 import { getCareers, getCareerPage } from "@/sanity/lib/queries";
 import { jsonLdHtml } from "@/lib/jsonld";
+import { jobPostingSchema } from "@/lib/job-posting";
 
 const SITE = "Samsara Group";
 
@@ -113,20 +114,7 @@ export default async function CareerPageRoute() {
             itemListElement: jobs.map((job, i) => ({
               "@type": "ListItem",
               position: i + 1,
-              item: {
-                "@type": "JobPosting",
-                title: job.title,
-                description: job.description || job.summary || "",
-                employmentType: job.employmentType?.toUpperCase(),
-                ...(job.postedAt ? { datePosted: job.postedAt } : {}),
-                hiringOrganization: {
-                  "@type": "Organization",
-                  name: job.brand || SITE,
-                  sameAs: SITE_URL,
-                },
-                ...(job.location ? { jobLocationType: job.location } : {}),
-                url: safeUrl(job.applyUrl) || applyUrl,
-              },
+              item: jobPostingSchema(job, applyUrl),
             })),
           }),
         }}

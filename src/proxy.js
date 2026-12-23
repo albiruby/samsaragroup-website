@@ -33,8 +33,10 @@ export function proxy(request) {
 export const config = {
   matcher: [
     {
+      // No "api" exclusion: this site has no API routes, and excluding the prefix
+      // would also strip the CSP from any brand whose slug starts with "api".
       source:
-        "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
+        "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },
