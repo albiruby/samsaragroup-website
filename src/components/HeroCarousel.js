@@ -89,7 +89,7 @@ export default function HeroCarousel({ images, interval = 8000, aspect = "aspect
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 2l5 5-5 5" /></svg>
           </button>
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center">
+          <div className="absolute bottom-2 inset-x-0 flex flex-wrap items-center justify-center">
             {items.map((_, i) => (
               <button
                 key={i}

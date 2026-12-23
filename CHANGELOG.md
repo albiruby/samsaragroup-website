@@ -15,6 +15,8 @@ Format: keep the newest release on top. Dates are ISO (`YYYY-MM-DD`).
 - Local brand assets are cached by browsers for one day.
 - The custom cursor and marquees stop animating when idle or off screen.
 - `HomePage.js` is a server component; its hero animation is now CSS only.
+- Brand pages keep their layout with extreme content: long links and words wrap,
+  wide logos keep their proportions, gallery dots wrap instead of being cut off.
 - Updated `@sanity/client` from 7.28.0 to 8.18.0 (major). `npm test` (37 tests)
   and `npm run build` remain green; no API changes were needed.
 - Updated `@sanity/client` from 7.27.0 to 7.28.0 (patch; range unchanged, lockfile

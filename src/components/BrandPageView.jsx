@@ -195,11 +195,11 @@ export default function BrandPageView({ world, config = {} }) {
           {logoUrl ? (
             <h1 className="h-12 md:h-16 w-fit">
               <span className="sr-only">{h1Text}</span>
-              <img src={logoUrl} alt="" aria-hidden="true" className="h-full w-auto" />
+              <img src={logoUrl} alt="" aria-hidden="true" className="h-full w-auto max-w-full object-contain object-left" />
             </h1>
           ) : (
             <TextClipReveal>
-              <h1 className="text-display-md-mobile md:text-display-md font-display uppercase leading-[0.95] text-on-surface">
+              <h1 className="text-display-md-mobile md:text-display-md font-display uppercase leading-[0.95] text-on-surface wrap-anywhere">
                 {world?.heroTitle || name.toUpperCase()}
               </h1>
             </TextClipReveal>
@@ -233,7 +233,7 @@ export default function BrandPageView({ world, config = {} }) {
             <div className="grid gap-8 border-t border-outline-variant pt-8 sm:grid-cols-2 lg:grid-cols-4">
               {features.map((card) => (
                 <div key={card._key || card.title}>
-                  <h3 className="mb-3 font-display text-headline-sm uppercase text-on-surface">
+                  <h3 className="mb-3 font-display text-headline-sm uppercase text-on-surface wrap-break-word">
                     {card.title}
                   </h3>
                   {card.copy ? (
@@ -271,7 +271,7 @@ export default function BrandPageView({ world, config = {} }) {
                           <span className="text-label-caps-sm uppercase tracking-wider text-on-surface-variant shrink-0">
                             {label}
                           </span>
-                          <span className="text-body-md text-on-surface min-w-0">{value}</span>
+                          <span className="text-body-md text-on-surface min-w-0 wrap-anywhere">{value}</span>
                         </div>
                       ))}
                     </div>
