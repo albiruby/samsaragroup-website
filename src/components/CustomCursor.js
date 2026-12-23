@@ -73,7 +73,7 @@ export default function CustomCursor() {
   }, []);
 
   // The native cursor is hidden (`body { cursor: none }`), so these have to sit above
-  // every overlay the site paints — header and mobile menu are z-9999.
+  // every overlay the site paints — header, mobile menu and preloader are all z-9999.
   return (
     <>
       <div

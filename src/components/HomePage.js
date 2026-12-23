@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Preloader from "@/components/Preloader";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import TextClipReveal from "@/components/TextClipReveal";
@@ -54,6 +55,7 @@ export default function HomePage({ marqueeImages, home, brandCards, totalBrands 
 
   return (
     <>
+      <Preloader />
       <Header />
       <div className="w-full bg-surface">
 
