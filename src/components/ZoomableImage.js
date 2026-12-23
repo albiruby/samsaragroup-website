@@ -6,7 +6,16 @@ import { createPortal } from "react-dom";
 const MIN = 1;
 const MAX = 5;
 
-export default function ZoomableImage({ src, alt, className = "" }) {
+const WIDTHS = [480, 800, 1200, 1600];
+
+/** Inline view only: the zoom overlay keeps the original so text stays sharp. */
+function inlineSrcSet(src) {
+  if (!src || !src.includes("cdn.sanity.io/images/")) return undefined;
+  const base = src.split("?")[0];
+  return WIDTHS.map((w) => `${base}?w=${w}&fit=max&auto=format ${w}w`).join(", ");
+}
+
+export default function ZoomableImage({ src, alt, className = "", sizes = "100vw" }) {
   const [open, setOpen] = useState(false);
   const [scale, setScale] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
@@ -88,6 +97,8 @@ export default function ZoomableImage({ src, alt, className = "" }) {
     <>
       <img
         src={src}
+        srcSet={inlineSrcSet(src)}
+        sizes={sizes}
         alt={alt}
         className={`${className} cursor-zoom-in`}
         data-cursor="ZOOM"

@@ -5,8 +5,20 @@ Format: keep the newest release on top. Dates are ISO (`YYYY-MM-DD`).
 
 ## Unreleased
 
+### Removed
+
+- Homepage preloader: it covered content that had already been painted.
+
 ### Changed
 
+- Updated `next` and `eslint-config-next` from 16.5.1 to 16.5.3.
+- 404 images are lazy, so other pages no longer preload them (about 150 KB).
+- Leaflet and its map tiles load only when the map is near the viewport.
+- Menu images in the single, grid and pager styles use `srcSet`; the zoom overlay
+  still uses the original.
+- Local brand assets are cached by browsers for one day.
+- The custom cursor and marquees stop animating when idle or off screen.
+- `HomePage.js` is a server component; its hero animation is now CSS only.
 - Updated `@sanity/client` from 7.28.0 to 8.18.0 (major). `npm test` (37 tests)
   and `npm run build` remain green; no API changes were needed.
 - Updated `@sanity/client` from 7.27.0 to 7.28.0 (patch; range unchanged, lockfile

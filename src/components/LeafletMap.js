@@ -54,10 +54,20 @@ export default function LeafletMap({
       setTimeout(() => map.invalidateSize(), 100);
     }
 
-    init();
+    // Leaflet and its tiles are only fetched once the map is about to be seen.
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        io.disconnect();
+        init();
+      },
+      { rootMargin: "400px 0px" }
+    );
+    io.observe(mapRef.current);
 
     return () => {
       cancelled = true;
+      io.disconnect();
       if (instanceRef.current) {
         instanceRef.current.remove();
         instanceRef.current = null;
