@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isSafeSlug, safeUrl, siteUrl, ogImages, SITE_URL } from "../src/lib/site.js";
+import { isSafeSlug, plainLabel, safeUrl, siteUrl, ogImages, SITE_URL } from "../src/lib/site.js";
 import { jsonLdHtml } from "../src/lib/jsonld.js";
 
 /**
@@ -61,4 +61,16 @@ test("jsonLdHtml cannot break out of its script tag", () => {
   assert.ok(!html.includes(">"), "no raw >");
   assert.ok(!html.includes(" ") && !html.includes(" "), "no raw line separators");
   assert.deepEqual(JSON.parse(html), value, "still valid JSON with the same data");
+});
+
+test("plainLabel drops arrows and emoji but keeps the words", () => {
+  for (const label of [
+    "See All Brands \u2197", "See All Brands \u2197\ufe0f", "See All Brands \u2192",
+    "\u{1F525} See All Brands", "See All  Brands \u2728", "See All Brands",
+  ]) {
+    assert.equal(plainLabel(label), "See All Brands", label);
+  }
+  assert.equal(plainLabel("Caf\u00e9 & 24/7 #1"), "Caf\u00e9 & 24/7 #1");
+  assert.equal(plainLabel(""), "");
+  assert.equal(plainLabel(null), "");
 });

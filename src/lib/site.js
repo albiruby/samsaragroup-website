@@ -15,6 +15,18 @@ export function isSafeSlug(value) {
   return typeof value === "string" && SLUG_PATTERN.test(value);
 }
 
+/**
+ * Removes arrows and emoji from a CMS label. iPhones draw characters such as
+ * "\u2197" as a coloured emoji box, whatever font the page uses.
+ */
+export function plainLabel(value) {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\u2190-\u21ff\u25a0-\u27bf\u2b00-\u2bff\u200d\u20e3\ufe0e\ufe0f]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function safeUrl(value) {
   if (typeof value !== "string" || value.trim() === "") return null;
   try {

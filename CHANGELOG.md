@@ -16,6 +16,10 @@ Format: keep the newest release on top. Dates are ISO (`YYYY-MM-DD`).
 - The custom cursor and marquees stop animating when idle or off screen.
 - `HomePage.js` is a server component; its hero animation is now CSS only.
 - Home shows the brand count as plain text; the HTML used to say "0" until a script ran.
+- Brand pages open with their gallery as the header: logo and tagline sit on the photo,
+  which fades into the brand colour. Swipe, tap or use the dots to change photo. A brand
+  without a gallery keeps the plain colour.
+- The "See All Brands" link never shows an arrow or emoji, whatever the CMS label holds.
 - "Find us" links on brand pages share one style and no longer touch each other.
 - On phones every brand card stacks its tagline under the name.
 - Contact rows show WhatsApp, Instagram and Maps as plain logos, without a box.

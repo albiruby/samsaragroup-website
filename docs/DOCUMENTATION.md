@@ -366,7 +366,7 @@ Footer memakai pola **sticky footer** (`globals.css`): `body` setinggi minimal `
 | `BrandGrid.jsx` | kartu `/brands`; baris berisi 2 atau 3 brand, tidak pernah tersisa satu |
 | `EventList.jsx` | baris event `/events`, tanggal di kiri |
 | `CareerList.jsx` | daftar lowongan + filter departemen + tanggal **Posted at** |
-| `HeroCarousel.js` | carousel hero halaman brand (dot `aria-label="Go to image N"`) |
+| `HeroCarousel.js` | header foto halaman brand: galeri + logo di atas gradasi warna brand, bisa digeser (dot `aria-label="Go to image N"`) |
 | `MenuGallery.js` | menu brand dari `menuPanels` + `menuStyle`: `auto` (1 tunggal, 2+ flipbook), atau paksa `flipbook`, `grid`, `pager` |
 | `MenuFlipbook.jsx` | flipbook 3D (`page-flip`/StPageFlip, MIT): spread desktop maks 760px (portrait) / 1024px (landscape), single 380px, drag/swipe/tap/fling di mobile, keyboard, fullscreen, dan fallback **View all pages** |
 | `ScrollMarquee.js` | marquee foto homepage |

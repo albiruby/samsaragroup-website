@@ -2,7 +2,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import TextClipReveal from "@/components/TextClipReveal";
 import HeroCarousel from "@/components/HeroCarousel";
-import ImageParallax from "@/components/ImageParallax";
 import LeafletMap from "@/components/LeafletMap";
 import MenuGallery from "@/components/MenuGallery";
 import BrandActions from "@/components/BrandActions";
@@ -181,6 +180,23 @@ export default function BrandPageView({ world, config = {} }) {
 
   const hasLocation = Boolean(location || coords);
 
+  const heroText = (
+    <>
+      <p className="mb-4 font-body text-body-md">{world?.heroEyebrow || "BRANDS"}</p>
+      {logoUrl ? (
+        <h1 className="h-12 w-fit md:h-16">
+          <span className="sr-only">{h1Text}</span>
+          <img src={logoUrl} alt="" aria-hidden="true" className="h-full w-auto max-w-full object-contain object-left brightness-0 invert" />
+        </h1>
+      ) : (
+        <h1 className="font-display text-headline-lg-mobile uppercase leading-[1.05] wrap-anywhere md:text-headline-lg">
+          {world?.heroTitle || name.toUpperCase()}
+        </h1>
+      )}
+      {tagline ? <p className="mt-4 max-w-lg text-body-lg leading-relaxed">{tagline}</p> : null}
+    </>
+  );
+
   return (
     <>
       {businessSchema ? (
@@ -191,32 +207,19 @@ export default function BrandPageView({ world, config = {} }) {
       ) : null}
       <Header />
 
-      <section style={{ backgroundColor: color }} className="text-white">
-        <div className="mx-auto w-full max-w-[1920px] px-6 pb-8 pt-28 lg:px-10 lg:pb-10 lg:pt-32">
-          <p className="mb-4 font-body text-body-md">{world?.heroEyebrow || "BRANDS"}</p>
-          {logoUrl ? (
-            <h1 className="h-12 w-fit md:h-16">
-              <span className="sr-only">{h1Text}</span>
-              <img src={logoUrl} alt="" aria-hidden="true" className="h-full w-auto max-w-full object-contain object-left brightness-0 invert" />
-            </h1>
-          ) : (
-            <h1 className="font-display text-headline-lg-mobile uppercase leading-[1.05] wrap-anywhere md:text-headline-lg">
-              {world?.heroTitle || name.toUpperCase()}
-            </h1>
-          )}
-          {tagline ? <p className="mt-4 max-w-lg text-body-lg leading-relaxed">{tagline}</p> : null}
-        </div>
-      </section>
-
-      {heroImages.length ? (
-        <section className="bg-surface max-w-[1920px] mx-auto px-6 lg:px-10 py-8 lg:py-10">
-          <div>
-            <ImageParallax className="w-full">
-              <HeroCarousel images={heroImages} />
-            </ImageParallax>
+      <div className="bg-surface pb-10 lg:pb-14">
+        {heroImages.length ? (
+          <HeroCarousel images={heroImages} color={color}>
+            {heroText}
+          </HeroCarousel>
+        ) : (
+          <div style={{ backgroundColor: color }} className="text-white">
+            <div className="mx-auto w-full max-w-[1920px] px-6 pb-8 pt-28 lg:px-10 lg:pb-10 lg:pt-32">
+              {heroText}
+            </div>
           </div>
-        </section>
-      ) : null}
+        )}
+      </div>
 
       {features.length ? (
         <section className="bg-surface max-w-[1920px] mx-auto px-6 lg:px-10 pb-12">

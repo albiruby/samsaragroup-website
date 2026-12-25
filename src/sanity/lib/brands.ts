@@ -2,9 +2,9 @@ import { getWorlds, getBrandNavConfig } from "./queries";
 import { sizedUrl } from "./image";
 import { BRAND_COPY, brandCopy } from "@/lib/brands-copy";
 import { brandColor } from "@/lib/brand-colors";
-import { isSafeSlug } from "@/lib/site";
+import { isSafeSlug, plainLabel } from "@/lib/site";
 
-const DEFAULT_SEE_ALL = "See All Brands →";
+const DEFAULT_SEE_ALL = "See All Brands";
 const DEFAULT_EMPTY = "Hover a brand";
 const MORE_BRANDS_LABEL = "More Brands";
 
@@ -318,7 +318,7 @@ export async function getBrandNav(): Promise<BrandNav> {
     all,
     // An empty string in the document means "hide this", so only fall back when
     // the document has no value at all.
-    seeAllLabel: config ? (config.seeAllLabel ?? DEFAULT_SEE_ALL).trim() : DEFAULT_SEE_ALL,
+    seeAllLabel: plainLabel(config?.seeAllLabel ?? DEFAULT_SEE_ALL),
     emptyLabel: config ? (config.emptyLabel ?? DEFAULT_EMPTY).trim() : DEFAULT_EMPTY,
   };
 }
